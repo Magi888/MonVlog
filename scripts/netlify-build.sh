@@ -58,13 +58,15 @@ case "${BASE_HREF}" in
     if [[ -n "${REL}" && ! -d "build/web/${REL}" ]]; then
       echo "→ nesting build/web → build/web/${REL}/ (matches BASE_HREF)"
       STAGE="$(mktemp -d)"
-      # Move everything currently in build/web into the path prefix folder.
+      # Move everything in build/web (including dotfiles like .last_build_id)
+      # into the path prefix folder. Keep dotglob for both moves; rm -rf the
+      # stage so a leftover hidden file cannot fail the build via rmdir.
       shopt -s dotglob nullglob
       mv build/web/* "${STAGE}/"
-      shopt -u dotglob nullglob
       mkdir -p "build/web/${REL}"
       mv "${STAGE}"/* "build/web/${REL}/"
-      rmdir "${STAGE}"
+      shopt -u dotglob nullglob
+      rm -rf "${STAGE}"
     fi
     ;;
   *)
