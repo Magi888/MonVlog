@@ -396,6 +396,11 @@ class AppLocalizationsMn extends AppLocalizations {
   String get openInYoutube => 'YouTube дээр нээх';
 
   @override
+  String publishedOn(String date) {
+    return 'Нийтэлсэн: $date';
+  }
+
+  @override
   String get noDescription => 'Энэ видеонд тайлбар байхгүй.';
 
   @override

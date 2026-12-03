@@ -394,6 +394,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openInYoutube => 'Open in YouTube';
 
   @override
+  String publishedOn(String date) {
+    return 'Published $date';
+  }
+
+  @override
   String get noDescription => 'No description available for this video.';
 
   @override

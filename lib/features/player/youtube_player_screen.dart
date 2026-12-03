@@ -9,7 +9,6 @@ import '../../app/form_factor.dart';
 import '../../app/theme.dart';
 import '../../data/models/video_item.dart';
 import '../../l10n/app_localizations.dart';
-import '../../platform/youtube_intent.dart';
 
 String _browseHome(BuildContext context) =>
     FormFactor.isTvLayout(context) ? '/tv' : '/phone';
@@ -75,12 +74,6 @@ class _YoutubePlayerScreenState extends State<YoutubePlayerScreen> {
     }
   }
 
-  Future<void> _openExternal() async {
-    final id = widget.item.id.trim();
-    if (id.isEmpty) return;
-    await YoutubeIntent.openWatchUrl(id);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -129,17 +122,6 @@ class _YoutubePlayerScreenState extends State<YoutubePlayerScreen> {
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: isTv ? 22 : 16,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: item.id.trim().isEmpty ? null : _openExternal,
-                        child: Text(
-                          l10n.openInYoutube,
-                          style: GoogleFonts.manrope(
-                            color: MonVlogTheme.coral,
-                            fontWeight: FontWeight.w700,
-                            fontSize: isTv ? 16 : 13,
                           ),
                         ),
                       ),

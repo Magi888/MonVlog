@@ -115,6 +115,7 @@
   "routeError": "Замын алдаа: {error}",
   "play": "Тоглуулах",
   "openInYoutube": "YouTube дээр нээх",
+  "publishedOn": "Нийтэлсэн: {date}",
   "noDescription": "Энэ видеонд тайлбар байхгүй.",
   "playerMissingId": "Апп дотор тоглуулах боломжгүй — YouTube ID олдсонгүй.",
   "authOnlySeededAdmin": "Зөвхөн тохируулсан админ бүртгэлээр нэвтэрч болно.",

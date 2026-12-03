@@ -6,8 +6,10 @@ import 'models/video_item.dart';
 ///
 /// Video ids are **real public** uploads from curated Mongolian creators so
 /// the in-app `/play` iframe works on PC Chrome without an API key.
+/// Sample [VideoItem.publishedAt] values stand in when the API is offline;
+/// live catalog prefers the real YouTube `snippet.publishedAt`.
 class MockCatalog {
-  static const List<Shelf> shelves = [
+  static final List<Shelf> shelves = [
     Shelf(
       id: 'featured',
       title: 'Featured',
@@ -20,6 +22,7 @@ class MockCatalog {
           durationLabel: '',
           description:
               'Sample Gremix upload for offline/dev play (no API key).',
+          publishedAt: DateTime.utc(2024, 11, 12),
         ),
         VideoItem(
           id: 'U_Li6WMJvd4',
@@ -28,6 +31,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/U_Li6WMJvd4/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample Positive Mongolians upload for offline/dev play.',
+          publishedAt: DateTime.utc(2024, 10, 3),
         ),
         VideoItem(
           id: 'IZXMogdYXKc',
@@ -36,6 +40,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/IZXMogdYXKc/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample Tselmeg travel vlog for offline/dev play.',
+          publishedAt: DateTime.utc(2024, 9, 18),
         ),
         VideoItem(
           id: 'fHcKlw92w2Q',
@@ -44,6 +49,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/fHcKlw92w2Q/hqdefault.jpg',
           durationLabel: '',
           description: 'Another Gremix sample for shelves.',
+          publishedAt: DateTime.utc(2024, 8, 22),
         ),
       ],
     ),
@@ -58,6 +64,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/1H-Nz8fdAgg/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2025, 1, 8),
         ),
         VideoItem(
           id: 'IGiL6L8nWqk',
@@ -66,6 +73,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/IGiL6L8nWqk/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2025, 2, 14),
         ),
         VideoItem(
           id: 'jui4vnsrC0w',
@@ -74,6 +82,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/jui4vnsrC0w/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2025, 3, 1),
         ),
       ],
     ),
@@ -88,6 +97,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/itM2CaR7GLY/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample travel shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2024, 7, 5),
         ),
         VideoItem(
           id: 'PjB_ic1J7hM',
@@ -96,6 +106,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/PjB_ic1J7hM/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample travel shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2024, 6, 19),
         ),
         VideoItem(
           id: '2moen0V_LxU',
@@ -104,6 +115,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/2moen0V_LxU/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample travel shelf item (offline/dev).',
+          publishedAt: DateTime.utc(2024, 5, 27),
         ),
       ],
     ),
@@ -118,6 +130,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/7U4sG2AMziw/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample continue-watching placeholder.',
+          publishedAt: DateTime.utc(2024, 4, 11),
         ),
         VideoItem(
           id: 'zdw0vSyv9DA',
@@ -126,6 +139,7 @@ class MockCatalog {
           thumbnailUrl: 'https://i.ytimg.com/vi/zdw0vSyv9DA/hqdefault.jpg',
           durationLabel: '',
           description: 'Sample continue-watching placeholder.',
+          publishedAt: DateTime.utc(2024, 3, 30),
         ),
       ],
     ),

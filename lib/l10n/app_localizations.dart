@@ -788,6 +788,12 @@ abstract class AppLocalizations {
   /// **'Open in YouTube'**
   String get openInYoutube;
 
+  /// No description provided for @publishedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {date}'**
+  String publishedOn(String date);
+
   /// No description provided for @noDescription.
   ///
   /// In en, this message translates to:

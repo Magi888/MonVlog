@@ -221,6 +221,14 @@
   },
   "play": "Play",
   "openInYoutube": "Open in YouTube",
+  "publishedOn": "Published {date}",
+  "@publishedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "noDescription": "No description available for this video.",
   "playerMissingId": "This video can’t play in-app — missing YouTube id.",
   "authOnlySeededAdmin": "Only the seeded admin account can sign in.",
