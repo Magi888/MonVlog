@@ -50,7 +50,11 @@ void main() {
 
     expect(snapshot.source, CatalogSource.mock);
     expect(snapshot.isMock, isTrue);
-    expect(snapshot.shelves, MockCatalog.shelves);
+    expect(snapshot.shelves.first.id, 'continue');
+    expect(
+      snapshot.shelves.any((s) => s.title == 'Gremix'),
+      isTrue,
+    );
     expect(snapshot.message.toLowerCase(), contains('youtube_api_key'));
     expect(snapshot.channels, hasLength(2));
   });
@@ -65,6 +69,7 @@ void main() {
 
     expect(snapshot.source, CatalogSource.mock);
     expect(snapshot.shelves.first.id, MockCatalog.shelves.first.id);
+    expect(snapshot.shelves.any((s) => s.title == 'Gremix'), isTrue);
     expect(snapshot.message.toLowerCase(), contains('youtube'));
   });
 
@@ -88,5 +93,46 @@ void main() {
     final snapshot = await repo.loadHomeShelves();
     expect(snapshot.source, CatalogSource.mock);
     expect(snapshot.message.toLowerCase(), contains('verified'));
+    expect(snapshot.shelves, MockCatalog.shelves);
+  });
+
+  test('mock home includes admin-linked channels beyond baked MockCatalog',
+      () async {
+    const adminChannelId = 'UCabcdefghijklmnopqrstuv';
+    final withAdmin = CuratedCatalogConfig(
+      version: 1,
+      channels: const [
+        CuratedChannel(
+          channelId: 'UCQXxhQHalYjwMictp1lUbtg',
+          displayName: 'Gremix',
+          category: 'daily',
+          verified: true,
+        ),
+        CuratedChannel(
+          channelId: adminChannelId,
+          displayName: 'Nomad Travel Diary',
+          category: 'travel',
+          verified: true,
+        ),
+      ],
+    );
+    final repo = CatalogRepository(
+      api: YoutubeApiClient(apiKey: ''),
+      curated: withAdmin,
+    );
+
+    final snapshot = await repo.loadHomeShelves();
+    expect(snapshot.source, CatalogSource.mock);
+    expect(snapshot.shelves.first.id, 'continue');
+    expect(snapshot.shelves.any((s) => s.title == 'Gremix'), isTrue);
+    expect(
+      snapshot.shelves.any(
+        (s) =>
+            s.id == 'channel_$adminChannelId' &&
+            s.title == 'Nomad Travel Diary' &&
+            s.items.isNotEmpty,
+      ),
+      isTrue,
+    );
   });
 }
