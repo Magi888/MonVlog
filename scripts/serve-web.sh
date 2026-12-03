@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Build Flutter web (release) and serve build/web for PC Chrome preview.
-# Default base href is "/" for local root serving.
-# Production Netlify path: BASE_HREF=/monvlog/ ./scripts/netlify-build.sh
-#   (or: flutter build web --release --base-href /monvlog/)
+# Default base href is "/" (matches Netlify production at site root).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,24 +16,30 @@ flutter pub get
 echo "→ flutter build web --release --base-href ${BASE_HREF}"
 flutter build web --release --base-href "${BASE_HREF}" "$@"
 
-# Match Netlify layout when previewing the production path locally.
-if [[ "${BASE_HREF}" == "/monvlog/" && ! -d build/web/monvlog ]]; then
-  echo "→ nesting build/web → build/web/monvlog/ (matches production BASE_HREF)"
-  STAGE="$(mktemp -d)"
-  # Keep dotglob for both moves (Flutter writes .last_build_id); rm -rf stage.
-  shopt -s dotglob nullglob
-  mv build/web/* "${STAGE}/"
-  mkdir -p build/web/monvlog
-  mv "${STAGE}"/* build/web/monvlog/
-  shopt -u dotglob nullglob
-  rm -rf "${STAGE}"
-fi
+# Optional: nest under a non-root path when previewing BASE_HREF=/path/.
+case "${BASE_HREF}" in
+  /) ;;
+  /*/)
+    REL="${BASE_HREF#/}"
+    REL="${REL%/}"
+    if [[ -n "${REL}" && ! -d "build/web/${REL}" ]]; then
+      echo "→ nesting build/web → build/web/${REL}/ (matches BASE_HREF)"
+      STAGE="$(mktemp -d)"
+      shopt -s dotglob nullglob
+      mv build/web/* "${STAGE}/"
+      mkdir -p "build/web/${REL}"
+      mv "${STAGE}"/* "build/web/${REL}/"
+      shopt -u dotglob nullglob
+      rm -rf "${STAGE}"
+    fi
+    ;;
+esac
 
 echo "→ serving $ROOT/build/web on http://${HOST}:${PORT}"
-if [[ "${BASE_HREF}" == "/monvlog/" ]]; then
-  echo "  Open http://${HOST}:${PORT}/monvlog/ (production-like path)."
-else
+if [[ "${BASE_HREF}" == "/" ]]; then
   echo "  Open http://${HOST}:${PORT}/ in desktop Chrome (wide window → Netflix PC shell)."
+else
+  echo "  Open http://${HOST}:${PORT}${BASE_HREF} (custom BASE_HREF)."
 fi
 echo "  SPA fallback enabled for path URLs (go_router)."
 
@@ -57,12 +61,7 @@ class SpaHandler(SimpleHTTPRequestHandler):
         if not os.path.exists(fs_path) or (
             os.path.isdir(fs_path) and not os.path.exists(os.path.join(fs_path, "index.html"))
         ):
-            # Prefer nested /monvlog/index.html when that deploy layout is present.
-            mon = os.path.join(root, "monvlog", "index.html")
-            if raw.startswith("/monvlog") and os.path.isfile(mon):
-                self.path = "/monvlog/index.html"
-            else:
-                self.path = "/index.html"
+            self.path = "/index.html"
         return SimpleHTTPRequestHandler.do_GET(self)
 
 print(f"Serving {root} at http://{host}:{port}/", flush=True)

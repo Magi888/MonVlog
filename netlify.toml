@@ -1,14 +1,13 @@
 # MonVlog Flutter web → Netlify
-# Public path: https://promon-solutions.com/monvlog
+# Public URL: https://monvlog.promon-solutions.com/ (site root)
 #
 # Secrets (YouTube, admin overrides, Netlify tokens) stay in the Netlify UI /
 # your password manager — never commit them here.
 
 [build]
   # Installs Flutter on the build image, then:
-  #   flutter build web --release --base-href /monvlog/
-  # and nests output under build/web/monvlog/ so publish=build/web matches the
-  # public URL path /monvlog/.
+  #   flutter build web --release --base-href /
+  # Publish directory is build/web (app at site root; no /monvlog nest).
   command = "./scripts/netlify-build.sh"
   publish = "build/web"
 
@@ -16,26 +15,25 @@
   # Flutter channel or tag cloned on Netlify (override in Site settings if needed).
   FLUTTER_VERSION = "stable"
   # Production asset + router base path (must start and end with /).
-  BASE_HREF = "/monvlog/"
+  BASE_HREF = "/"
   # Optional: set YOUTUBE_API_KEY in Netlify UI → Environment variables.
   # The build script passes it as --dart-define when present.
   NODE_VERSION = "20"
 
-# Canonical trailing slash for the app root.
+# Bookmarks that still hit the old /monvlog path → site root.
 [[redirects]]
   from = "/monvlog"
-  to = "/monvlog/"
+  to = "/"
   status = 301
 
-# SPA fallback for go_router path URLs under /monvlog/ (e.g. /monvlog/tv).
-# Existing files (JS, assets, icons) are not shadowed.
 [[redirects]]
   from = "/monvlog/*"
-  to = "/monvlog/index.html"
-  status = 200
+  to = "/"
+  status = 301
 
-# Tip visitors on the Netlify/custom apex toward the app path.
+# SPA fallback for go_router path URLs (e.g. /tv). Existing files
+# (JS, assets, icons) are not shadowed.
 [[redirects]]
-  from = "/"
-  to = "/monvlog/"
-  status = 302
+  from = "/*"
+  to = "/index.html"
+  status = 200

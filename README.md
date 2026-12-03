@@ -81,7 +81,7 @@ flutter run -d chrome --web-browser-flag "--window-size=1440,900"
 
 Wide PC window: splash → Netflix **PC** shell (`/tv`) → shelves → **Play**.
 Release static build + serve: see [`docs/web.md`](docs/web.md) or `./scripts/serve-web.sh`.  
-**Netlify** (`/monvlog` on promon-solutions.com): [`docs/netlify.md`](docs/netlify.md).
+**Netlify** (site root on monvlog.promon-solutions.com): [`docs/netlify.md`](docs/netlify.md).
 
 ### Phone UI on Chrome
 
@@ -169,14 +169,14 @@ docs/
   samsung-install.md      # Samsung phone + TV install (ADB / Play)
   samsung-tv-install.md   # TV-focused short link
   web.md                  # PC Chrome / flutter build web + serve
-  netlify.md              # Netlify + /monvlog base path + Namecheap DNS
+  netlify.md              # Netlify site-root deploy + Namecheap DNS
   tvos.md
   screenshots/
 scripts/
   build-android-release.sh
   serve-web.sh            # flutter build web + local static server
-  netlify-build.sh        # CI: Flutter install + web --base-href /monvlog/
-netlify.toml              # publish build/web, SPA redirects under /monvlog/
+  netlify-build.sh        # CI: Flutter install + web --base-href /
+netlify.toml              # publish build/web, SPA redirects at /
 ```
 
 ## Design notes
