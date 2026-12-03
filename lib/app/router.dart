@@ -32,9 +32,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (adminArea && !loggingIn && !isAdmin) {
         return '/admin/login';
       }
-      // Already signed in as admin → skip the entry form.
+      // Already signed in as admin → skip the entry form and enter the
+      // normal watch home (catalog/channel linking stays under Settings).
       if (loggingIn && isAdmin) {
-        return '/admin/catalog';
+        return FormFactor.isTvLayout(context) ? '/tv' : '/phone';
       }
 
       // Phone must never land on the legacy /home TV alias (no bottom menu).

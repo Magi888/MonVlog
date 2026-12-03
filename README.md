@@ -128,7 +128,7 @@ flutter run -d chrome \
 ```
 
 - App opens on the branded **Login** screen after splash. Sign in as admin, or tap **Continue as guest**.
-- Admin login goes to `/admin/catalog`. Guests go to phone **Community** (`/phone`) or TV home (`/home`).
+- Admin login goes to the same watch home as guests: phone **Community** (`/phone`) or TV (`/tv`). YouTube channel/playlist linking stays under **Profile / Settings → Open catalog admin** (`/admin/catalog`).
 - After the first successful password login on a phone, MonVlog offers **passkey / biometric unlock** (`local_auth` + secure storage). Next visits can unlock with fingerprint, face, or device PIN; **password stays as fallback**. Toggle later under **Profile** while signed in as admin. (Local-device unlock — not server WebAuthn.)
 - You can also open Admin from the phone top-right icon, TV **Settings → Admin sign-in**, or `/admin/login`.
 - Only the admin session can open `/admin/catalog` (role gate). Guests browse shelves read-only.
