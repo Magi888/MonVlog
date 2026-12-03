@@ -1,22 +1,42 @@
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Android TV escape hatch: open a watch URL in the YouTube TV/app.
-/// tvOS has no equivalent Intent pattern — stay in-app (see docs/tvos.md).
+/// Open a YouTube watch URL outside the in-app player when needed.
+///
+/// - **Web / PC Chrome:** opens a new browser tab.
+/// - **Android TV / phone:** prefers the YouTube app via Intent.
+/// - **tvOS / other:** no Intent pattern — callers stay in-app (see docs/tvos.md).
 class YoutubeIntent {
+  static Uri watchUri(String videoId) =>
+      Uri.parse('https://www.youtube.com/watch?v=$videoId');
+
   static Future<bool> openWatchUrl(String videoId) async {
-    if (kIsWeb) return false;
-    if (defaultTargetPlatform != TargetPlatform.android) {
-      debugPrint('YoutubeIntent: unsupported on $defaultTargetPlatform');
-      return false;
+    final uri = watchUri(videoId);
+
+    if (kIsWeb) {
+      try {
+        return await launchUrl(uri, webOnlyWindowName: '_blank');
+      } catch (e) {
+        debugPrint('YoutubeIntent web launch failed: $e');
+        return false;
+      }
     }
 
-    final uri = 'https://www.youtube.com/watch?v=$videoId';
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      try {
+        return await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (e) {
+        debugPrint('YoutubeIntent launch failed: $e');
+        return false;
+      }
+    }
+
     try {
       final intent = AndroidIntent(
         action: 'action_view',
-        data: uri,
+        data: uri.toString(),
       );
       await intent.launch();
       return true;

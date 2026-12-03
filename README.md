@@ -1,8 +1,9 @@
 # MonVlog
 
-Flutter **phone + TV** app for MonVlog / Monvlog.com — Mongolian creator vlogs
-with a Wix Spaces–style community shell on phone and a **Netflix-style** dark
-UI on Android TV / Google TV (Samsung living-room path).
+Flutter **phone + TV + PC web** app for MonVlog / Monvlog.com — Mongolian creator
+vlogs with a Wix Spaces–style community shell on phone, a **Netflix-style** dark
+UI on Android TV / Google TV (Samsung living-room path), and the same Netflix
+shell in **desktop Chrome** for PC browser watching.
 
 **Product:** MonVlog / Monvlog.com  
 **Tagline:** Монголчуудын нэгдэл  
@@ -20,6 +21,7 @@ UI on Android TV / Google TV (Samsung living-room path).
 | **Phone Watch** | Watch tab / `/phone/watch` | Netflix-style dark horizontal rails (mock catalog) |
 | **Phone Profile** | Profile tab / `/phone/profile` | Guest account + admin sign-in + **mn/en language switch** (bottom menu always visible) |
 | **TV / Samsung living room** | `/tv` (legacy `/home` alias) | Left rail + focusable shelves; **no** phone bottom bar. On phone viewports `/home` redirects to `/phone` so the bottom menu (Community / Watch / Profile) always shows. |
+| **PC browser (Flutter web)** | `/tv` on wide Chrome | Same Netflix shell for desktop monitors; mouse hover + drag on shelves; in-app `/play` iframe. Narrow Chrome windows keep the phone shell. Guide: [`docs/web.md`](docs/web.md). |
 | **Entry / login** | `/login` or `/admin/login` | Branded MonVlog gate: admin Login (password + optional biometric unlock) or **Continue as guest** |
 | **Admin catalog** | `/admin/catalog` | Link YouTube channel/playlist by URL (admin only); optional name search |
 | **Channel browse** | `/channel/:channelId` | Open a curated channel — uploads + linked playlists (Netflix shelves) |
@@ -69,6 +71,17 @@ adb install build/app/outputs/flutter-apk/app-release.apk
 flutter pub get
 ```
 
+### PC browser (desktop Chrome) — watch on a monitor
+
+```sh
+flutter run -d chrome
+# or fixed desktop window:
+flutter run -d chrome --web-browser-flag "--window-size=1440,900"
+```
+
+Wide PC window: splash → Netflix **PC** shell (`/tv`) → shelves → **Play**.
+Release static build + serve: see [`docs/web.md`](docs/web.md) or `./scripts/serve-web.sh`.
+
 ### Phone UI on Chrome
 
 ```sh
@@ -83,7 +96,7 @@ Flow: splash → **Login** → **Continue as guest** → **Community** (Wix-like
 flutter run -d chrome --web-browser-flag "--window-size=1280,720"
 ```
 
-Wide viewport: splash → login → **Continue as guest** → `/home` (TV shell). Or open `/tv` / `/home` directly.
+Wide viewport: splash → `/tv` (Netflix shell). Or open `/tv` / `/home` directly.
 
 ### Live YouTube shelves (optional)
 
@@ -154,10 +167,12 @@ assets/
 docs/
   samsung-install.md      # Samsung phone + TV install (ADB / Play)
   samsung-tv-install.md   # TV-focused short link
+  web.md                  # PC Chrome / flutter build web + serve
   tvos.md
   screenshots/
 scripts/
   build-android-release.sh
+  serve-web.sh            # flutter build web + local static server
 ```
 
 ## Design notes
