@@ -1,7 +1,7 @@
 name: monvlog
 description: "MonVlog — Mongolian YouTube vlogs (phone community + Netflix TV)"
 publish_to: 'none'
-version: 1.0.2+4
+version: 1.0.3+5
 
 environment:
   # Match Flutter 3.41.x / Dart 3.11.x (current user stable). Avoid ^3.14 /
@@ -26,8 +26,9 @@ dependencies:
   # Networking (YouTube Data API v3)
   dio: ^5.9.0
 
-  # Billing — RevenueCat stubbed until M4 ($3.99/mo product)
-  purchases_flutter: ^8.10.1
+  # Billing — RevenueCat stubbed until M4 ($3.99/mo product).
+  # 9.0.0+ ships Play Billing Library 8; 12.x uses Billing 9.1.0 (Play Console requires >=8.0.0).
+  purchases_flutter: ^12.1.0
 
   # Thumbnails
   cached_network_image: ^3.4.1
