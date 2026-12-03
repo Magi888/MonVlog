@@ -391,7 +391,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get tvLiveTvSubtitle =>
-      'Зөвхөн албан ёсны Монгол YouTube Live сувгууд. Эфирт байх үед тоглуулна.';
+      'Албан ёсны Монгол YouTube Live сувгууд. Тоглох товш (шууд эсвэл сүүлийн албан ёсны стрим).';
 
   @override
   String get tvLiveTvRightsNote =>
@@ -404,6 +404,16 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String tvLiveTvOffline(String name) {
     return '$name одоогоор YouTube дээр шууд биш байна.';
+  }
+
+  @override
+  String tvLiveTvPlayingReplay(String name) {
+    return '$name одоо шууд биш — сүүлийн албан ёсны YouTube стримийг апп дотор тоглуулж байна.';
+  }
+
+  @override
+  String tvLiveTvOpenChannel(String name) {
+    return '$name-д тоглуулах шууд ID олдсонгүй — албан ёсны сувгийг нээж байна.';
   }
 
   @override

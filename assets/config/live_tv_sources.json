@@ -2,7 +2,7 @@
   "version": 1,
   "source": "in-repo",
   "remoteUrlHint": "Optional override via --dart-define=LIVE_TV_SOURCES_URL=https://...",
-  "policy": "Official YouTube Live channels / known public official live video IDs only. No IPTV, M3U, or unauthorized rebroadcasts. More Mongolian stations need rights or official streams before enablement.",
+  "policy": "Official YouTube Live channels / known public official live video IDs only. In-app play prefers a current live videoId, then the latest completed official live or channel upload — never IPTV/M3U. More stations need rights or official streams before enablement.",
   "stations": [
     {
       "id": "mnb",

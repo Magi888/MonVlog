@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Official Mongolian YouTube Live stations only. Tap a station when it is on air.',
+        'Official Mongolian YouTube Live stations. Tap to play in-app (live when on air, otherwise latest official stream).',
       ),
       findsOneWidget,
     );
