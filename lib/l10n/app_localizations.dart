@@ -482,22 +482,40 @@ abstract class AppLocalizations {
   /// **'Optional: search by name'**
   String get searchYoutubeChannelsOptional;
 
+  /// No description provided for @searchByNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get searchByNameTitle;
+
   /// No description provided for @catalogAdminBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Prefer pasting a channel or playlist URL above. Name search is secondary (needs YOUTUBE_API_KEY for live results).'**
+  /// **'Secondary. Live results need YOUTUBE_API_KEY; without it you’ll see sample hits.'**
   String get catalogAdminBlurb;
+
+  /// No description provided for @linkChannelPlaylistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link channel or playlist'**
+  String get linkChannelPlaylistTitle;
+
+  /// No description provided for @linkChannelPlaylistBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a YouTube URL or id. Prefer this over name search.'**
+  String get linkChannelPlaylistBlurb;
 
   /// No description provided for @linkChannelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Link a YouTube channel'**
+  /// **'Channel'**
   String get linkChannelTitle;
 
   /// No description provided for @linkChannelBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Paste a common YouTube channel link (/@handle, /channel/UC…, /c/…, /user/…, youtube.com/vanity) or bare UC id. Share junk (?si=) is ignored. Prefer YOUTUBE_API_KEY for live resolve.'**
+  /// **'URL or UC id (/@handle, /channel/UC…, /c/…, vanity). Share junk (?si=) is ignored.'**
   String get linkChannelBlurb;
 
   /// No description provided for @channelLinkHint.
@@ -521,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelLinkNeedsApiKey.
   ///
   /// In en, this message translates to:
-  /// **'This @handle / vanity /c/ /user/ link needs YOUTUBE_API_KEY (recommended: --dart-define=YOUTUBE_API_KEY=...). Or open the channel on YouTube → Share / About and paste the /channel/UC… id instead.'**
+  /// **'This @handle / vanity /c/ /user/ link needs an API key. Paste a /channel/UC… id instead, or set --dart-define=YOUTUBE_API_KEY=…'**
   String get channelLinkNeedsApiKey;
 
   /// No description provided for @addedChannelMock.
@@ -536,22 +554,28 @@ abstract class AppLocalizations {
   /// **'Channel link failed: {error}'**
   String channelLinkError(String error);
 
+  /// No description provided for @youtubeApiKeyTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API key not set — tap for tip'**
+  String get youtubeApiKeyTipTitle;
+
   /// No description provided for @youtubeApiKeyMissingBanner.
   ///
   /// In en, this message translates to:
-  /// **'YOUTUBE_API_KEY missing. Paste /channel/UC… (or bare UC id) to link now with mock metadata. For @handle / vanity /c/ /user/, set --dart-define=YOUTUBE_API_KEY=YOUR_KEY (recommended) — or copy the UC id from YouTube Share/About.'**
+  /// **'Paste /channel/UC… (or a bare UC id) to link now. @handle, vanity, and name search need --dart-define=YOUTUBE_API_KEY=YOUR_KEY — or copy the UC id from YouTube Share/About.'**
   String get youtubeApiKeyMissingBanner;
 
   /// No description provided for @linkPlaylistTitle.
   ///
   /// In en, this message translates to:
-  /// **'Link a YouTube playlist'**
+  /// **'Playlist'**
   String get linkPlaylistTitle;
 
   /// No description provided for @linkPlaylistBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Paste a playlist URL or ID (list=PL…). Resolves title/channel via the YouTube API when a key is set.'**
+  /// **'Playlist URL or ID (list=PL…). Title/channel resolve when a key is set.'**
   String get linkPlaylistBlurb;
 
   /// No description provided for @playlistLinkHint.
@@ -647,7 +671,7 @@ abstract class AppLocalizations {
   /// No description provided for @mockSearchBanner.
   ///
   /// In en, this message translates to:
-  /// **'Mock search — YouTube API key not configured. Prefer linking by channel URL above, or pass --dart-define=YOUTUBE_API_KEY=...'**
+  /// **'Sample results — add YOUTUBE_API_KEY for live search.'**
   String get mockSearchBanner;
 
   /// No description provided for @playlist.

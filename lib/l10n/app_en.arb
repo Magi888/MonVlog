@@ -94,13 +94,16 @@
   "signOut": "Sign out",
   "searchYoutubeChannels": "Search YouTube channels",
   "searchYoutubeChannelsOptional": "Optional: search by name",
-  "catalogAdminBlurb": "Prefer pasting a channel or playlist URL above. Name search is secondary (needs YOUTUBE_API_KEY for live results).",
-  "linkChannelTitle": "Link a YouTube channel",
-  "linkChannelBlurb": "Paste a common YouTube channel link (/@handle, /channel/UC…, /c/…, /user/…, youtube.com/vanity) or bare UC id. Share junk (?si=) is ignored. Prefer YOUTUBE_API_KEY for live resolve.",
+  "searchByNameTitle": "Search by name",
+  "catalogAdminBlurb": "Secondary. Live results need YOUTUBE_API_KEY; without it you’ll see sample hits.",
+  "linkChannelPlaylistTitle": "Link channel or playlist",
+  "linkChannelPlaylistBlurb": "Paste a YouTube URL or id. Prefer this over name search.",
+  "linkChannelTitle": "Channel",
+  "linkChannelBlurb": "URL or UC id (/@handle, /channel/UC…, /c/…, vanity). Share junk (?si=) is ignored.",
   "channelLinkHint": "youtube.com/@handle, /channel/UC…, or vanity",
   "linkChannel": "Link",
   "invalidChannelLink": "Couldn’t parse a channel URL or UC id from that text. Try youtube.com/@handle, /channel/UC…, /c/…, or a vanity path.",
-  "channelLinkNeedsApiKey": "This @handle / vanity /c/ /user/ link needs YOUTUBE_API_KEY (recommended: --dart-define=YOUTUBE_API_KEY=...). Or open the channel on YouTube → Share / About and paste the /channel/UC… id instead.",
+  "channelLinkNeedsApiKey": "This @handle / vanity /c/ /user/ link needs an API key. Paste a /channel/UC… id instead, or set --dart-define=YOUTUBE_API_KEY=…",
   "addedChannelMock": "Linked channel “{name}” (mock details — add YOUTUBE_API_KEY for live metadata)",
   "@addedChannelMock": {
     "placeholders": {
@@ -117,9 +120,10 @@
       }
     }
   },
-  "youtubeApiKeyMissingBanner": "YOUTUBE_API_KEY missing. Paste /channel/UC… (or bare UC id) to link now with mock metadata. For @handle / vanity /c/ /user/, set --dart-define=YOUTUBE_API_KEY=YOUR_KEY (recommended) — or copy the UC id from YouTube Share/About.",
-  "linkPlaylistTitle": "Link a YouTube playlist",
-  "linkPlaylistBlurb": "Paste a playlist URL or ID (list=PL…). Resolves title/channel via the YouTube API when a key is set.",
+  "youtubeApiKeyTipTitle": "API key not set — tap for tip",
+  "youtubeApiKeyMissingBanner": "Paste /channel/UC… (or a bare UC id) to link now. @handle, vanity, and name search need --dart-define=YOUTUBE_API_KEY=YOUR_KEY — or copy the UC id from YouTube Share/About.",
+  "linkPlaylistTitle": "Playlist",
+  "linkPlaylistBlurb": "Playlist URL or ID (list=PL…). Title/channel resolve when a key is set.",
   "playlistLinkHint": "https://youtube.com/playlist?list=PL… or PL…",
   "linkPlaylist": "Link",
   "invalidPlaylistLink": "Couldn’t parse a playlist ID from that URL or text.",
@@ -173,7 +177,7 @@
       }
     }
   },
-  "mockSearchBanner": "Mock search — YouTube API key not configured. Prefer linking by channel URL above, or pass --dart-define=YOUTUBE_API_KEY=...",
+  "mockSearchBanner": "Sample results — add YOUTUBE_API_KEY for live search.",
   "playlist": "Playlist",
   "channel": "Channel",
   "mockLabel": "mock",
