@@ -170,17 +170,10 @@ class _PhoneProfileScreenState extends ConsumerState<PhoneProfileScreen> {
           if (isAdmin)
             _ProfileTile(
               icon: Icons.logout_rounded,
-              label: l10n.signOutToGuest,
+              label: l10n.signOut,
               onTap: () async {
                 await ref.read(adminSessionProvider.notifier).logout();
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.signedOutGuestSnack),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
+                if (context.mounted) context.go('/admin/login');
               },
             ),
           const SizedBox(height: 20),
