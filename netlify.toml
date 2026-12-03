@@ -1,0 +1,41 @@
+# MonVlog Flutter web → Netlify
+# Public path: https://promon-solutions.com/monvlog
+#
+# Secrets (YouTube, admin overrides, Netlify tokens) stay in the Netlify UI /
+# your password manager — never commit them here.
+
+[build]
+  # Installs Flutter on the build image, then:
+  #   flutter build web --release --base-href /monvlog/
+  # and nests output under build/web/monvlog/ so publish=build/web matches the
+  # public URL path /monvlog/.
+  command = "./scripts/netlify-build.sh"
+  publish = "build/web"
+
+[build.environment]
+  # Flutter channel or tag cloned on Netlify (override in Site settings if needed).
+  FLUTTER_VERSION = "stable"
+  # Production asset + router base path (must start and end with /).
+  BASE_HREF = "/monvlog/"
+  # Optional: set YOUTUBE_API_KEY in Netlify UI → Environment variables.
+  # The build script passes it as --dart-define when present.
+  NODE_VERSION = "20"
+
+# Canonical trailing slash for the app root.
+[[redirects]]
+  from = "/monvlog"
+  to = "/monvlog/"
+  status = 301
+
+# SPA fallback for go_router path URLs under /monvlog/ (e.g. /monvlog/tv).
+# Existing files (JS, assets, icons) are not shadowed.
+[[redirects]]
+  from = "/monvlog/*"
+  to = "/monvlog/index.html"
+  status = 200
+
+# Tip visitors on the Netlify/custom apex toward the app path.
+[[redirects]]
+  from = "/"
+  to = "/monvlog/"
+  status = 302

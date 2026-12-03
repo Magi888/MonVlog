@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -10,6 +12,11 @@ import 'platform/android_tv.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Path URLs (/tv, /monvlog/tv) instead of hash (#/tv). Needs SPA fallback
+  // on static hosts — see netlify.toml and docs/netlify.md.
+  if (kIsWeb) {
+    usePathUrlStrategy();
+  }
   // Placeholder only — no RevenueCat API keys in M0.
   await PurchasesStub.configure();
   // Bootstrap admin password hash from compile-time ADMIN_PASSWORD (default or dart-define).

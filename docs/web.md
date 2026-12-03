@@ -41,28 +41,48 @@ guests are watch-only.
 ## Release static build + local serve
 
 ```sh
+# Local root (default) — open http://127.0.0.1:8080/
 flutter build web --release
-# Output: build/web/
+# same as: flutter build web --release --base-href /
 
-# Simple static server (any static host works)
-cd build/web && python3 -m http.server 8080 --bind 127.0.0.1
-# Open http://127.0.0.1:8080 in Chrome
+# Output: build/web/
 ```
 
-Or use the helper:
+Or use the helper (SPA fallback for path URLs):
 
 ```sh
 ./scripts/serve-web.sh
 # serves http://127.0.0.1:8080
 ```
 
-`build/web` is gitignored. Deploy that folder to any static host (Firebase Hosting,
-Cloudflare Pages, nginx, GitHub Pages with `--base-href`, etc.).
+### Production base path (`/monvlog/`)
+
+Netlify production uses **`--base-href /monvlog/`** so the app lives at
+`https://promon-solutions.com/monvlog/`. See **[`docs/netlify.md`](netlify.md)**
+for GitHub → Netlify → Namecheap steps.
+
+Local override examples:
+
+```sh
+# Match production path locally
+BASE_HREF=/monvlog/ ./scripts/serve-web.sh
+# → http://127.0.0.1:8080/monvlog/
+
+# Or build only
+flutter build web --release --base-href /monvlog/
+```
+
+`web/index.html` uses `<base href="$FLUTTER_BASE_HREF">` so the build flag
+controls the path — do not hard-code `/monvlog/` in the HTML template.
+
+`build/web` is gitignored. Deploy via Netlify (`netlify.toml`) or any static
+host that can rewrite SPA routes to `index.html`.
 
 ### SPA routing note
 
-Flutter web defaults to **hash** URLs (`/#/tv`, `/#/play`), which work on plain
-static servers with no rewrite rules. Prefer that for simple PC previews.
+The app uses **path** URLs (`/tv`, `/monvlog/tv`) via `usePathUrlStrategy()`.
+Static hosts need an SPA fallback (Netlify: `netlify.toml`; local:
+`./scripts/serve-web.sh`).
 
 ## Cursor `publish-app`
 

@@ -80,7 +80,8 @@ flutter run -d chrome --web-browser-flag "--window-size=1440,900"
 ```
 
 Wide PC window: splash → Netflix **PC** shell (`/tv`) → shelves → **Play**.
-Release static build + serve: see [`docs/web.md`](docs/web.md) or `./scripts/serve-web.sh`.
+Release static build + serve: see [`docs/web.md`](docs/web.md) or `./scripts/serve-web.sh`.  
+**Netlify** (`/monvlog` on promon-solutions.com): [`docs/netlify.md`](docs/netlify.md).
 
 ### Phone UI on Chrome
 
@@ -168,11 +169,14 @@ docs/
   samsung-install.md      # Samsung phone + TV install (ADB / Play)
   samsung-tv-install.md   # TV-focused short link
   web.md                  # PC Chrome / flutter build web + serve
+  netlify.md              # Netlify + /monvlog base path + Namecheap DNS
   tvos.md
   screenshots/
 scripts/
   build-android-release.sh
   serve-web.sh            # flutter build web + local static server
+  netlify-build.sh        # CI: Flutter install + web --base-href /monvlog/
+netlify.toml              # publish build/web, SPA redirects under /monvlog/
 ```
 
 ## Design notes
@@ -199,9 +203,10 @@ scripts/
 
 ## Secrets policy
 
-- **Do not** commit YouTube or RevenueCat keys.
+- **Do not** commit YouTube or RevenueCat keys (or Netlify tokens).
 - Mock demo needs **zero** API keys.
 - Pass YouTube key only via `--dart-define=YOUTUBE_API_KEY=...` when testing live.
+- On Netlify, set optional `YOUTUBE_API_KEY` / `ADMIN_PASSWORD` in the **UI environment variables** only — see [`docs/netlify.md`](docs/netlify.md).
 - Admin password ships with a private-app default in `AdminConfig`; override with `--dart-define=ADMIN_PASSWORD=...` when needed. Treat the repo as private if that default must stay confidential.
 
 ## Tests / analyze
