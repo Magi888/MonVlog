@@ -9,11 +9,9 @@ import '../../app/form_factor.dart';
 import '../../app/theme.dart';
 import '../../data/catalog_providers.dart';
 import '../../data/catalog_repository.dart';
-import '../../data/models/shelf.dart';
-import '../../data/models/video_item.dart';
 import '../../data/shelf_categorizer.dart';
 import '../../l10n/app_localizations.dart';
-import '../home/widgets/poster_card.dart';
+import '../home/widgets/shelf_row.dart';
 
 /// Netflix-style channel page: header + horizontal video / playlist shelves.
 class ChannelBrowseScreen extends ConsumerWidget {
@@ -153,11 +151,13 @@ class _ChannelBody extends StatelessWidget {
                 ),
               )
             else
+              // Bottom shelves first visually share Continue-watching cards;
+              // every channel shelf uses the same [ShelfRow] / [PosterCard].
               SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) => _ChannelShelf(
+                  (context, index) => ShelfRow(
                     shelf: snapshot.shelves[index],
-                    isTv: isTv,
+                    dense: !isTv,
                     autofocusFirst: isTv && index == 0,
                   ),
                   childCount: snapshot.shelves.length,
@@ -347,180 +347,6 @@ class _ChannelHero extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ChannelShelf extends StatelessWidget {
-  const _ChannelShelf({
-    required this.shelf,
-    required this.isTv,
-    this.autofocusFirst = false,
-  });
-
-  final Shelf shelf;
-  final bool isTv;
-  final bool autofocusFirst;
-
-  @override
-  Widget build(BuildContext context) {
-    final hPad = isTv ? 36.0 : 16.0;
-    // TV reuses focusable [PosterCard] (D-pad / Select). Phone keeps compact posters.
-    if (isTv) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 12),
-              child: Text(
-                shelf.title,
-                style: GoogleFonts.manrope(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 240,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: hPad),
-                itemCount: shelf.items.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 14),
-                itemBuilder: (context, index) {
-                  return PosterCard(
-                    item: shelf.items[index],
-                    autofocus: autofocusFirst && index == 0,
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 10),
-            child: Text(
-              shelf.title,
-              style: GoogleFonts.manrope(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 148,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: hPad),
-              itemCount: shelf.items.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                return _ChannelPoster(item: shelf.items[index]);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChannelPoster extends StatelessWidget {
-  const _ChannelPoster({required this.item});
-
-  final VideoItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/detail', extra: item),
-      child: SizedBox(
-        width: 200,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: item.thumbnailUrl,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) =>
-                          Container(color: MonVlogTheme.surface),
-                      errorWidget: (_, __, ___) => Container(
-                        color: MonVlogTheme.surface,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.broken_image_outlined,
-                          color: MonVlogTheme.muted,
-                        ),
-                      ),
-                    ),
-                    if (item.durationLabel.isNotEmpty)
-                      Positioned(
-                        right: 6,
-                        bottom: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.82),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          child: Text(
-                            item.durationLabel,
-                            style: GoogleFonts.manrope(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.manrope(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-            Text(
-              item.channelName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.manrope(
-                fontSize: 11,
-                color: MonVlogTheme.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
