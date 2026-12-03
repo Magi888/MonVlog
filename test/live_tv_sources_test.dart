@@ -71,7 +71,7 @@ void main() {
 
   test('resolveLiveVideo uses preferred id without API key', () async {
     // YoutubeConfig.apiKey is compile-time; without a key the client still
-    // accepts an admin-known official liveVideoId.
+    // accepts an admin-known official liveVideoId as in-app playback.
     expect(YoutubeConfig.hasApiKey, isFalse);
     final api = YoutubeApiClient();
     final result = await api.resolveLiveVideo(
@@ -79,9 +79,48 @@ void main() {
       channelName: 'MNB',
       preferredLiveVideoId: 'dQw4w9wgXcQ',
     );
-    expect(result.isLive, isTrue);
+    expect(result.hasPlayableVideo, isTrue);
     expect(result.video?.id, 'dQw4w9wgXcQ');
     expect(result.source, YoutubeLiveResolveSource.knownVideoId);
+  });
+
+  test('resolveLiveVideo offline fallback finds official MNB video when possible',
+      () async {
+    expect(YoutubeConfig.hasApiKey, isFalse);
+    final api = YoutubeApiClient();
+    final result = await api.resolveLiveVideo(
+      channelId: 'UCwtT_d7LZ8BJpiDXHV5RaAw',
+      channelName: 'MNB',
+      allowOfflineFallback: true,
+    );
+    // Public streams/RSS usually works in CI with egress; skip soft if blocked.
+    if (!result.hasPlayableVideo) return;
+    expect(result.video?.id, isNotEmpty);
+    expect(result.video!.id.length, 11);
+    expect(
+      result.source,
+      anyOf(
+        YoutubeLiveResolveSource.channelRss,
+        YoutubeLiveResolveSource.publicStreamsPage,
+        YoutubeLiveResolveSource.publicLivePage,
+        YoutubeLiveResolveSource.completedLive,
+        YoutubeLiveResolveSource.channelUpload,
+      ),
+    );
+  });
+
+  test('resolveLiveVideo can refuse offline fallback', () async {
+    expect(YoutubeConfig.hasApiKey, isFalse);
+    final api = YoutubeApiClient();
+    final result = await api.resolveLiveVideo(
+      channelId: 'UCwtT_d7LZ8BJpiDXHV5RaAw',
+      channelName: 'MNB',
+      allowOfflineFallback: false,
+    );
+    // Without a preferred id and without allowing replay, only true live counts.
+    if (result.hasPlayableVideo) {
+      expect(result.isCurrentlyLive, isTrue);
+    }
   });
 
   test('LiveTvSource.fromJson defaults safely', () {

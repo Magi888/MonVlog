@@ -434,26 +434,45 @@ class _TvLiveTvTileState extends ConsumerState<_TvLiveTvTile> {
         channelId: station.youtubeChannelId,
         channelName: station.displayName,
         preferredLiveVideoId: station.liveVideoId,
+        allowOfflineFallback: true,
       );
       if (!mounted) return;
       final video = result.video;
-      if (video == null || video.id.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.tvLiveTvOffline(station.displayName))),
+      if (video != null && video.id.isNotEmpty) {
+        final item = VideoItem(
+          id: video.id,
+          title: video.title.isNotEmpty ? video.title : station.displayName,
+          channelName: station.displayName,
+          channelId: station.youtubeChannelId,
+          thumbnailUrl: video.thumbnailUrl,
+          description: video.description,
+          durationLabel: result.isCurrentlyLive
+              ? 'LIVE'
+              : (video.durationLabel.isNotEmpty
+                  ? video.durationLabel
+                  : 'Replay'),
+          publishedAt: video.publishedAt,
         );
+        if (!result.isCurrentlyLive) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.tvLiveTvPlayingReplay(station.displayName)),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+        context.push('/play', extra: item);
         return;
       }
-      final item = VideoItem(
-        id: video.id,
-        title: video.title.isNotEmpty ? video.title : station.displayName,
-        channelName: station.displayName,
-        channelId: station.youtubeChannelId,
-        thumbnailUrl: video.thumbnailUrl,
-        description: video.description,
-        durationLabel: 'LIVE',
-        publishedAt: video.publishedAt,
+
+      // Clearer in-app fallback: open the official channel shelf (ToS-safe).
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.tvLiveTvOpenChannel(station.displayName))),
       );
-      context.push('/play', extra: item);
+      context.push(
+        '/channel/${Uri.encodeComponent(station.youtubeChannelId)}',
+        extra: station.displayName,
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

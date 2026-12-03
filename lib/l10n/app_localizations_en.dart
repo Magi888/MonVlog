@@ -389,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvLiveTvSubtitle =>
-      'Official Mongolian YouTube Live stations only. Tap a station when it is on air.';
+      'Official Mongolian YouTube Live stations. Tap to play in-app (live when on air, otherwise latest official stream).';
 
   @override
   String get tvLiveTvRightsNote =>
@@ -402,6 +402,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tvLiveTvOffline(String name) {
     return '$name is not live on YouTube right now.';
+  }
+
+  @override
+  String tvLiveTvPlayingReplay(String name) {
+    return '$name is not live — playing the latest official YouTube stream in-app.';
+  }
+
+  @override
+  String tvLiveTvOpenChannel(String name) {
+    return '$name has no playable live id right now — opening the official channel.';
   }
 
   @override

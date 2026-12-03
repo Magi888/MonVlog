@@ -530,19 +530,63 @@ class YoutubeApiClient {
     return videos;
   }
 
-  /// Resolve a currently live video for an allowlisted official channel.
+  /// Resolve an in-app playable video for an allowlisted official Live TV channel.
   ///
-  /// Order: optional known [preferredLiveVideoId] (verified live when API key
-  /// present) → Data API `search.list` `eventType=live` → public `/live` page
-  /// scrape that only accepts `"isLiveNow":true`.
+  /// Order (official YouTube only — never IPTV/M3U):
+  /// 1. Data API / public page **currently live**
+  /// 2. Known [preferredLiveVideoId] when live (or as backup VOD when offline)
+  /// 3. Latest **completed** official live (`eventType=completed`)
+  /// 4. Latest upload via API search / uploads playlist
+  /// 5. Public channel RSS / streams page (best-effort; may fail on web CORS)
   Future<YoutubeLiveResolveResult> resolveLiveVideo({
     required String channelId,
     required String channelName,
     String preferredLiveVideoId = '',
+    bool allowOfflineFallback = true,
   }) async {
     final preferred = preferredLiveVideoId.trim();
+
+    final apiLive = await _searchLiveEvent(
+      channelId: channelId,
+      channelName: channelName,
+      eventType: 'live',
+      durationLabel: 'LIVE',
+      source: YoutubeLiveResolveSource.apiSearch,
+    );
+    if (apiLive != null) return apiLive;
+
+    final scrapedLive = await _scrapeLiveVideoId(channelId);
+    if (scrapedLive != null && scrapedLive.isNotEmpty) {
+      return YoutubeLiveResolveResult(
+        video: VideoItem(
+          id: scrapedLive,
+          title: channelName,
+          channelName: channelName,
+          channelId: channelId,
+          thumbnailUrl: 'https://i.ytimg.com/vi/$scrapedLive/hqdefault.jpg',
+          durationLabel: 'LIVE',
+        ),
+        source: YoutubeLiveResolveSource.publicLivePage,
+        isCurrentlyLive: true,
+      );
+    }
+
     if (preferred.isNotEmpty) {
-      if (!isConfigured) {
+      if (isConfigured) {
+        final livePreferred = await _videosListIfLive(
+          videoId: preferred,
+          fallbackChannelId: channelId,
+          fallbackChannelName: channelName,
+        );
+        if (livePreferred != null) {
+          return YoutubeLiveResolveResult(
+            video: livePreferred,
+            source: YoutubeLiveResolveSource.knownVideoId,
+            isCurrentlyLive: true,
+          );
+        }
+      }
+      if (allowOfflineFallback || !isConfigured) {
         return YoutubeLiveResolveResult(
           video: VideoItem(
             id: preferred,
@@ -550,84 +594,234 @@ class YoutubeApiClient {
             channelName: channelName,
             channelId: channelId,
             thumbnailUrl: 'https://i.ytimg.com/vi/$preferred/hqdefault.jpg',
-            durationLabel: 'LIVE',
+            durationLabel: allowOfflineFallback ? 'Replay' : 'LIVE',
           ),
           source: YoutubeLiveResolveSource.knownVideoId,
-        );
-      }
-      final live = await _videosListIfLive(
-        videoId: preferred,
-        fallbackChannelId: channelId,
-        fallbackChannelName: channelName,
-      );
-      if (live != null) {
-        return YoutubeLiveResolveResult(
-          video: live,
-          source: YoutubeLiveResolveSource.knownVideoId,
+          isCurrentlyLive: false,
         );
       }
     }
 
-    if (isConfigured && channelId.startsWith('UC')) {
-      try {
-        final response = await _dio.get<Map<String, dynamic>>(
-          '/search',
-          queryParameters: {
-            'part': 'snippet',
-            'channelId': channelId,
-            'type': 'video',
-            'eventType': 'live',
-            'maxResults': 1,
-            'key': apiKey,
-          },
-        );
-        final items = response.data?['items'] as List<dynamic>? ?? const [];
-        if (items.isNotEmpty && items.first is Map) {
-          final map = Map<String, dynamic>.from(items.first as Map);
-          final idMap = map['id'];
-          final videoId = idMap is Map
-              ? (idMap['videoId'] as String? ?? '')
-              : '';
-          final snippet = map['snippet'];
-          if (videoId.isNotEmpty && snippet is Map) {
-            final sn = Map<String, dynamic>.from(snippet);
-            return YoutubeLiveResolveResult(
-              video: VideoItem(
-                id: videoId,
-                title: sn['title'] as String? ?? channelName,
-                channelName: sn['channelTitle'] as String? ?? channelName,
-                channelId: sn['channelId'] as String? ?? channelId,
-                thumbnailUrl: _bestThumbnail(sn['thumbnails']),
-                description: sn['description'] as String? ?? '',
-                durationLabel: 'LIVE',
-                publishedAt:
-                    DateTime.tryParse(sn['publishedAt'] as String? ?? ''),
-              ),
-              source: YoutubeLiveResolveSource.apiSearch,
-            );
-          }
-        }
-      } catch (_) {
-        // Fall through to public-page scrape.
-      }
+    if (!allowOfflineFallback) {
+      return const YoutubeLiveResolveResult(video: null);
     }
 
-    final scraped = await _scrapeLiveVideoId(channelId);
-    if (scraped != null && scraped.isNotEmpty) {
+    final completed = await _searchLiveEvent(
+      channelId: channelId,
+      channelName: channelName,
+      eventType: 'completed',
+      durationLabel: 'Replay',
+      source: YoutubeLiveResolveSource.completedLive,
+    );
+    if (completed != null) return completed;
+
+    final recent = await _latestChannelVideo(
+      channelId: channelId,
+      channelName: channelName,
+    );
+    if (recent != null) return recent;
+
+    final streamsId = await _scrapeStreamsVideoId(channelId);
+    if (streamsId != null && streamsId.isNotEmpty) {
       return YoutubeLiveResolveResult(
         video: VideoItem(
-          id: scraped,
+          id: streamsId,
           title: channelName,
           channelName: channelName,
           channelId: channelId,
-          thumbnailUrl: 'https://i.ytimg.com/vi/$scraped/hqdefault.jpg',
-          durationLabel: 'LIVE',
+          thumbnailUrl: 'https://i.ytimg.com/vi/$streamsId/hqdefault.jpg',
+          durationLabel: 'Replay',
         ),
-        source: YoutubeLiveResolveSource.publicLivePage,
+        source: YoutubeLiveResolveSource.publicStreamsPage,
+        isCurrentlyLive: false,
       );
     }
 
+    final rss = await _rssLatestVideo(
+      channelId: channelId,
+      channelName: channelName,
+    );
+    if (rss != null) return rss;
+
     return const YoutubeLiveResolveResult(video: null);
+  }
+
+  Future<YoutubeLiveResolveResult?> _searchLiveEvent({
+    required String channelId,
+    required String channelName,
+    required String eventType,
+    required String durationLabel,
+    required YoutubeLiveResolveSource source,
+  }) async {
+    if (!isConfigured || !channelId.startsWith('UC')) return null;
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search',
+        queryParameters: {
+          'part': 'snippet',
+          'channelId': channelId,
+          'type': 'video',
+          'eventType': eventType,
+          'order': 'date',
+          'maxResults': 1,
+          'key': apiKey,
+        },
+      );
+      final items = response.data?['items'] as List<dynamic>? ?? const [];
+      if (items.isEmpty || items.first is! Map) return null;
+      final map = Map<String, dynamic>.from(items.first as Map);
+      final idMap = map['id'];
+      final videoId =
+          idMap is Map ? (idMap['videoId'] as String? ?? '') : '';
+      final snippet = map['snippet'];
+      if (videoId.isEmpty || snippet is! Map) return null;
+      final sn = Map<String, dynamic>.from(snippet);
+      return YoutubeLiveResolveResult(
+        video: VideoItem(
+          id: videoId,
+          title: sn['title'] as String? ?? channelName,
+          channelName: sn['channelTitle'] as String? ?? channelName,
+          channelId: sn['channelId'] as String? ?? channelId,
+          thumbnailUrl: _bestThumbnail(sn['thumbnails']),
+          description: sn['description'] as String? ?? '',
+          durationLabel: durationLabel,
+          publishedAt: DateTime.tryParse(sn['publishedAt'] as String? ?? ''),
+        ),
+        source: source,
+        isCurrentlyLive: eventType == 'live',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<YoutubeLiveResolveResult?> _latestChannelVideo({
+    required String channelId,
+    required String channelName,
+  }) async {
+    if (!isConfigured || !channelId.startsWith('UC')) return null;
+    try {
+      final metas = await listChannels([channelId]);
+      if (metas.isNotEmpty && metas.first.uploadsPlaylistId.isNotEmpty) {
+        final uploads = await listPlaylistItems(
+          playlistId: metas.first.uploadsPlaylistId,
+          channelId: channelId,
+          channelName: channelName,
+          maxResults: 1,
+        );
+        if (uploads.isNotEmpty) {
+          final v = uploads.first;
+          return YoutubeLiveResolveResult(
+            video: v.copyWith(
+              durationLabel:
+                  v.durationLabel.isNotEmpty ? v.durationLabel : 'Latest',
+            ),
+            source: YoutubeLiveResolveSource.channelUpload,
+            isCurrentlyLive: false,
+          );
+        }
+      }
+      final hits = await searchByChannel(
+        channelId: channelId,
+        channelName: channelName,
+        maxResults: 1,
+      );
+      if (hits.isEmpty) return null;
+      final v = hits.first;
+      return YoutubeLiveResolveResult(
+        video: v.copyWith(
+          durationLabel:
+              v.durationLabel.isNotEmpty ? v.durationLabel : 'Latest',
+        ),
+        source: YoutubeLiveResolveSource.channelUpload,
+        isCurrentlyLive: false,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Public Atom feed — official uploads only (no API key). May fail on web CORS.
+  Future<YoutubeLiveResolveResult?> _rssLatestVideo({
+    required String channelId,
+    required String channelName,
+  }) async {
+    final id = channelId.trim();
+    if (!id.startsWith('UC')) return null;
+    try {
+      final pageDio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 12),
+          responseType: ResponseType.plain,
+          headers: const {
+            'User-Agent':
+                'Mozilla/5.0 (compatible; MonVlog/1.0; +https://github.com/Magi888/MonVlog)',
+            'Accept': 'application/atom+xml,application/xml,text/xml,*/*',
+          },
+          validateStatus: (code) => code != null && code >= 200 && code < 400,
+        ),
+      );
+      final response = await pageDio.get<String>(
+        'https://www.youtube.com/feeds/videos.xml',
+        queryParameters: {'channel_id': id},
+      );
+      final body = response.data;
+      if (body == null || body.isEmpty) return null;
+      final match = RegExp(r'<yt:videoId>([A-Za-z0-9_-]{11})</yt:videoId>')
+          .firstMatch(body);
+      final videoId = match?.group(1);
+      if (videoId == null || videoId.isEmpty) return null;
+      final titleMatch = RegExp(r'<entry>[\s\S]*?<title>([^<]+)</title>')
+          .firstMatch(body);
+      final title = titleMatch?.group(1)?.trim();
+      return YoutubeLiveResolveResult(
+        video: VideoItem(
+          id: videoId,
+          title: (title != null && title.isNotEmpty) ? title : channelName,
+          channelName: channelName,
+          channelId: channelId,
+          thumbnailUrl: 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg',
+          durationLabel: 'Latest',
+        ),
+        source: YoutubeLiveResolveSource.channelRss,
+        isCurrentlyLive: false,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Best-effort first video id on the channel Streams tab (past/upcoming lives).
+  Future<String?> _scrapeStreamsVideoId(String channelId) async {
+    final id = channelId.trim();
+    if (!id.startsWith('UC')) return null;
+    try {
+      final pageDio = Dio(
+        BaseOptions(
+          baseUrl: 'https://www.youtube.com',
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 12),
+          followRedirects: true,
+          maxRedirects: 5,
+          responseType: ResponseType.plain,
+          headers: const {
+            'User-Agent':
+                'Mozilla/5.0 (compatible; MonVlog/1.0; +https://github.com/Magi888/MonVlog)',
+            'Accept-Language': 'en-US,en;q=0.9',
+          },
+          validateStatus: (code) => code != null && code >= 200 && code < 400,
+        ),
+      );
+      final response = await pageDio.get<String>('/channel/$id/streams');
+      final body = response.data;
+      if (body == null || body.isEmpty) return null;
+      final match = RegExp(r'"videoId"\s*:\s*"([A-Za-z0-9_-]{11})"')
+          .firstMatch(body);
+      return match?.group(1);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<VideoItem?> _videosListIfLive({
@@ -899,6 +1093,10 @@ enum YoutubeLiveResolveSource {
   knownVideoId,
   apiSearch,
   publicLivePage,
+  completedLive,
+  channelUpload,
+  publicStreamsPage,
+  channelRss,
 }
 
 /// Outcome of [YoutubeApiClient.resolveLiveVideo].
@@ -906,12 +1104,18 @@ class YoutubeLiveResolveResult {
   const YoutubeLiveResolveResult({
     this.video,
     this.source = YoutubeLiveResolveSource.none,
+    this.isCurrentlyLive = false,
   });
 
   final VideoItem? video;
   final YoutubeLiveResolveSource source;
 
+  /// True only when the resolved item is a live broadcast right now.
+  final bool isCurrentlyLive;
+
   bool get isLive => video != null && (video!.id).isNotEmpty;
+
+  bool get hasPlayableVideo => isLive;
 }
 
 class YoutubePlaylistMeta {

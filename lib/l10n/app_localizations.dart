@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @tvLiveTvSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Official Mongolian YouTube Live stations only. Tap a station when it is on air.'**
+  /// **'Official Mongolian YouTube Live stations. Tap to play in-app (live when on air, otherwise latest official stream).'**
   String get tvLiveTvSubtitle;
 
   /// No description provided for @tvLiveTvRightsNote.
@@ -805,6 +805,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is not live on YouTube right now.'**
   String tvLiveTvOffline(String name);
+
+  /// No description provided for @tvLiveTvPlayingReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not live — playing the latest official YouTube stream in-app.'**
+  String tvLiveTvPlayingReplay(String name);
+
+  /// No description provided for @tvLiveTvOpenChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no playable live id right now — opening the official channel.'**
+  String tvLiveTvOpenChannel(String name);
 
   /// No description provided for @tvLiveTvResolveError.
   ///
