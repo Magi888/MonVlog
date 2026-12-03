@@ -38,6 +38,8 @@ dependencies:
 
   # Android TV YouTube fallback intents
   android_intent_plus: ^5.3.0
+  # Open YouTube in a new tab on Flutter web / desktop when leaving the iframe.
+  url_launcher: ^6.3.1
   google_fonts: ^8.1.0
   flutter_secure_storage: ^11.2.0
   crypto: ^3.0.8

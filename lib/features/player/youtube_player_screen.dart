@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ String _browseHome(BuildContext context) =>
 
 /// In-app YouTube playback (IFrame API via [youtube_player_flutter]).
 ///
-/// Phone-first; same route works on Android TV / leanback viewports.
+/// Phone, Android TV / leanback, and desktop Chrome share `/play`.
 class YoutubePlayerScreen extends StatefulWidget {
   const YoutubePlayerScreen({super.key, required this.item});
 
@@ -34,16 +35,19 @@ class _YoutubePlayerScreenState extends State<YoutubePlayerScreen> {
     super.initState();
     final id = widget.item.id.trim();
     if (id.isNotEmpty) {
+      // Web must use the real page origin or YouTube may refuse the iframe
+      // (error 153). Native keeps the app-scheme identity used on Android.
+      final origin = kIsWeb ? Uri.base.origin : 'https://com.monvlog.monvlog';
       _controller = YoutubePlayerController.fromVideoId(
         videoId: id,
         autoPlay: true,
-        params: const YoutubePlayerParams(
+        params: YoutubePlayerParams(
           showFullscreenButton: true,
           playsInline: true,
           strictRelatedVideos: true,
           // Client identity via origin (iframe stack); avoids embed error 153.
           // youtube_player_flutter 11's appId is unavailable on the 10.0.1 pin.
-          origin: 'https://com.monvlog.monvlog',
+          origin: origin,
           interfaceLanguage: 'mn',
           captionLanguage: 'mn',
         ),
@@ -156,10 +160,17 @@ class _YoutubePlayerScreenState extends State<YoutubePlayerScreen> {
                               ),
                             ),
                           )
-                        : YoutubePlayer(
-                            controller: controller,
-                            aspectRatio: 16 / 9,
-                            backgroundColor: Colors.black,
+                        : ConstrainedBox(
+                            // Desktop Chrome: keep a readable 16:9 stage instead
+                            // of stretching edge-to-edge on ultra-wide monitors.
+                            constraints: BoxConstraints(
+                              maxWidth: isTv ? 1280 : double.infinity,
+                            ),
+                            child: YoutubePlayer(
+                              controller: controller,
+                              aspectRatio: 16 / 9,
+                              backgroundColor: Colors.black,
+                            ),
                           ),
                   ),
                 ),

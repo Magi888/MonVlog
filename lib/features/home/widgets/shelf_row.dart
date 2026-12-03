@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
@@ -34,17 +35,28 @@ class ShelfRow extends StatelessWidget {
           ),
           SizedBox(
             height: 240,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 36),
-              itemCount: shelf.items.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 14),
-              itemBuilder: (context, index) {
-                return PosterCard(
-                  item: shelf.items[index],
-                  autofocus: autofocusFirst && index == 0,
-                );
-              },
+            // PC Chrome: allow click-drag + trackpad on horizontal rails.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.trackpad,
+                  PointerDeviceKind.stylus,
+                },
+              ),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+                itemCount: shelf.items.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 14),
+                itemBuilder: (context, index) {
+                  return PosterCard(
+                    item: shelf.items[index],
+                    autofocus: autofocusFirst && index == 0,
+                  );
+                },
+              ),
             ),
           ),
         ],

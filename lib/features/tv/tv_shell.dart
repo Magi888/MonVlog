@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,9 @@ import '../../l10n/app_localizations.dart';
 import '../../locale/language_switch.dart';
 import '../home/widgets/shelf_row.dart';
 
-/// Netflix-style Android TV / Google TV (Samsung living-room) shell.
+/// Netflix-style living-room + PC browser shell.
+///
+/// Used for Android TV / Google TV (Samsung) and wide desktop Chrome.
 /// Left rail navigation — no phone bottom bar.
 class TvShell extends ConsumerStatefulWidget {
   const TvShell({super.key, this.initialSection = 0});
@@ -116,7 +119,8 @@ class _TvLeftRail extends StatelessWidget {
             ),
           const Spacer(),
           Text(
-            'TV',
+            // Wide desktop Chrome shares this shell; keep the cue short.
+            kIsWeb ? 'PC' : 'TV',
             style: GoogleFonts.manrope(
               color: MonVlogTheme.muted,
               fontSize: 11,
@@ -588,7 +592,9 @@ class _TvRailsBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Mongolian vlogs for the living room',
+                  kIsWeb
+                      ? 'Mongolian vlogs in your PC browser'
+                      : 'Mongolian vlogs for the living room',
                   style: GoogleFonts.manrope(
                     fontSize: 16,
                     color: MonVlogTheme.muted,
@@ -620,7 +626,9 @@ class _TvRailsBody extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'D-pad · focus shelves · Samsung via Android TV / Google TV',
+                      kIsWeb
+                          ? 'Mouse · shelves · click Play for in-app YouTube'
+                          : 'D-pad · focus shelves · Samsung via Android TV / Google TV',
                       style: GoogleFonts.manrope(
                         fontSize: 13,
                         color: MonVlogTheme.muted,
