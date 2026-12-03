@@ -33,8 +33,8 @@
   to = "/"
   status = 301
 
-# SPA fallback for go_router path URLs (e.g. /tv). Existing files
-# (JS, assets, icons) are not shadowed.
+# SPA fallback for go_router path URLs (e.g. /tv, /tv/live, /phone/watch).
+# Existing files (JS, assets, icons) are not shadowed.
 [[redirects]]
   from = "/*"
   to = "/index.html"
