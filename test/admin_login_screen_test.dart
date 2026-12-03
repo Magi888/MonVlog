@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:monvlog/auth/admin_auth_providers.dart';
+import 'package:monvlog/auth/admin_auth_service.dart';
+import 'package:monvlog/auth/admin_biometric_gate.dart';
 import 'package:monvlog/auth/admin_config.dart';
+import 'package:monvlog/auth/admin_secure_store.dart';
 import 'package:monvlog/features/admin/admin_login_screen.dart';
+import 'package:monvlog/l10n/app_localizations.dart';
+import 'package:monvlog/locale/locale_controller.dart';
 
 import 'test_helpers.dart';
 
@@ -42,6 +51,42 @@ void main() {
           builder: (_, __) => const Scaffold(body: Text('admin-catalog')),
         ),
       ],
+    );
+  }
+
+  Future<AdminAuthService> buildTestAuth() async {
+    // Keep locale prefs from setTestLocaleEnglish; session starts guest.
+    SharedPreferences.setMockInitialValues({
+      LocaleController.prefsKey: 'en',
+    });
+    final auth = AdminAuthService(
+      secureStore: MemoryAdminSecureStore(),
+      biometricGate: FakeBiometricGate(supported: false),
+    );
+    await auth.bootstrapFromDartDefine();
+    return auth;
+  }
+
+  Widget loginApp({
+    required GoRouter router,
+    required AdminAuthService auth,
+  }) {
+    return ProviderScope(
+      overrides: [
+        ...localeOverrides(),
+        adminAuthServiceProvider.overrideWithValue(auth),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        routerConfig: router,
+      ),
     );
   }
 
@@ -94,5 +139,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('tv-home'), findsOneWidget);
     expect(find.text('legacy-home'), findsNothing);
+  });
+
+  testWidgets('admin login on phone goes to /phone home, not catalog',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = await buildTestAuth();
+    final router = buildRouter();
+    await tester.pumpWidget(loginApp(router: router, auth: auth));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsAtLeastNWidgets(2));
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      AdminConfig.passwordFromDefine,
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('phone-home'), findsOneWidget);
+    expect(find.text('admin-catalog'), findsNothing);
+    expect(router.state.uri.path, '/phone');
+  });
+
+  testWidgets('admin login on TV goes to /tv home, not catalog', (tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = await buildTestAuth();
+    final router = buildRouter();
+    await tester.pumpWidget(loginApp(router: router, auth: auth));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsAtLeastNWidgets(2));
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      AdminConfig.passwordFromDefine,
+    );
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('tv-home'), findsOneWidget);
+    expect(find.text('admin-catalog'), findsNothing);
+    expect(router.state.uri.path, '/tv');
   });
 }

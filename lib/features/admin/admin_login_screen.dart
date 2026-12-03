@@ -14,7 +14,9 @@ import '../phone/widgets/monvlog_logo_mark.dart';
 
 /// Branded MonVlog entry / admin login.
 ///
-/// Admin (`maag888@gmail.com` + password) → catalog.
+/// Admin (`maag888@gmail.com` + password) → same watch home as guests
+/// (phone `/phone` or TV `/tv`). YouTube channel linking stays under
+/// Profile / Settings → catalog admin.
 /// After one password login, optional local passkey / biometric unlock.
 /// Everyone else can **Continue as guest** into phone (`/phone`) or TV (`/tv`).
 class AdminLoginScreen extends ConsumerStatefulWidget {
@@ -39,7 +41,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
   /// Prefer the biometric button when ready; user can fall back to password.
   var _preferBiometric = true;
 
-  /// Suppresses the “already admin → catalog” redirect while the post-login
+  /// Suppresses the “already admin → home” redirect while the post-login
   /// passkey offer dialog is open.
   var _suppressAdminRedirect = false;
 
@@ -111,7 +113,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
     }
   }
 
-  Future<void> _goCatalogAfterLogin({required bool offerPasskey}) async {
+  Future<void> _goHomeAfterLogin({required bool offerPasskey}) async {
     if (!mounted) return;
     _suppressAdminRedirect = true;
     try {
@@ -128,7 +130,8 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
         }
       }
       if (!mounted) return;
-      context.go('/admin/catalog');
+      // Same destination as guest continue — watch home, not catalog.
+      context.go(_guestDestination(context));
     } finally {
       _suppressAdminRedirect = false;
     }
@@ -203,7 +206,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
     setState(() {
       _errorCode = null;
       _busy = true;
-      // Hold catalog redirect until the passkey offer finishes.
+      // Hold home redirect until the passkey offer finishes.
       _suppressAdminRedirect = true;
     });
     final result = await ref.read(adminSessionProvider.notifier).login(
@@ -213,7 +216,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
     if (!mounted) return;
     setState(() => _busy = false);
     if (result.success) {
-      await _goCatalogAfterLogin(offerPasskey: true);
+      await _goHomeAfterLogin(offerPasskey: true);
     } else {
       setState(() {
         _errorCode = result.message;
@@ -235,7 +238,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
     if (!mounted) return;
     setState(() => _busy = false);
     if (result.success) {
-      await _goCatalogAfterLogin(offerPasskey: false);
+      await _goHomeAfterLogin(offerPasskey: false);
     } else {
       setState(() {
         _errorCode = result.message;
@@ -253,7 +256,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen>
     if (!_suppressAdminRedirect && session.valueOrNull?.isAdmin == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_suppressAdminRedirect) {
-          context.go('/admin/catalog');
+          context.go(_guestDestination(context));
         }
       });
     }
