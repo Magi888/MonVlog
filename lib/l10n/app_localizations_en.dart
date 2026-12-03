@@ -376,7 +376,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvLiveTvSubtitle =>
-      'Official Mongolian live TV — coming soon. Curated public streams only.';
+      'Official Mongolian YouTube Live stations only. Tap a station when it is on air.';
+
+  @override
+  String get tvLiveTvRightsNote =>
+      'More stations need rights or official streams before they can be added. No IPTV / M3U imports.';
+
+  @override
+  String get tvLiveTvEmpty =>
+      'No verified Live TV stations in the catalog yet.';
+
+  @override
+  String tvLiveTvOffline(String name) {
+    return '$name is not live on YouTube right now.';
+  }
+
+  @override
+  String tvLiveTvResolveError(String error) {
+    return 'Couldn’t open live stream: $error';
+  }
 
   @override
   String get tvLibrarySubtitle =>

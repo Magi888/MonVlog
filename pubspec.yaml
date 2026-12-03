@@ -94,6 +94,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/config/curated_channels.json
+    - assets/config/live_tv_sources.json
     - assets/promo/europe-tour-hero.jpg
     - assets/brand/monvlog-logo-mark.jpg
     - assets/brand/monvlog-logo.png

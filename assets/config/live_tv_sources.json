@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "source": "in-repo",
+  "remoteUrlHint": "Optional override via --dart-define=LIVE_TV_SOURCES_URL=https://...",
+  "policy": "Official YouTube Live channels / known public official live video IDs only. No IPTV, M3U, or unauthorized rebroadcasts. More Mongolian stations need rights or official streams before enablement.",
+  "stations": [
+    {
+      "id": "mnb",
+      "displayName": "MNB (МҮОНРТ)",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCwtT_d7LZ8BJpiDXHV5RaAw",
+      "handle": "@MongolianNationalBroadcaster",
+      "liveVideoId": "",
+      "officialSite": "https://www.mnb.mn/live",
+      "enabled": true,
+      "verified": true,
+      "notes": "Linked from mnb.mn YouTube footer. Live when the channel is on air on YouTube; MNB site HLS is not redistributed without a deal."
+    },
+    {
+      "id": "eagle-news-live",
+      "displayName": "Eagle News Live",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCifhc8JGBb2u_knNDyGiK5A",
+      "handle": "@EagleNewsLive",
+      "liveVideoId": "",
+      "officialSite": "https://eagle.mn",
+      "enabled": true,
+      "verified": true,
+      "notes": "Dedicated Eagle News Live YouTube channel. eagle.mn also links youtube.com/user/eaglenewssocial; Facebook lists @eaglenews_mn."
+    },
+    {
+      "id": "mongol-tv",
+      "displayName": "Mongol TV",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UC8w7GJOx4Y4MA4TQ3r3GrvA",
+      "handle": "@Mongol_TVHD",
+      "liveVideoId": "",
+      "officialSite": "https://mongoltv.mn",
+      "enabled": true,
+      "verified": true,
+      "notes": "Official Mongol TV HD YouTube channel (self-described). mongoltv.mn program page links YouTube."
+    },
+    {
+      "id": "ntv",
+      "displayName": "NTV",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCdbE4vgcN3vVWzriJKTJ2Kg",
+      "handle": "@NTVofficial",
+      "liveVideoId": "",
+      "officialSite": "",
+      "enabled": true,
+      "verified": true,
+      "notes": "Public UC ID verified via youtube.com/@NTVofficial (NTV Official Channel)."
+    },
+    {
+      "id": "tv5",
+      "displayName": "TV5 Mongolia",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCBfiursQXfU5rd6opLUuL5w",
+      "handle": "@TV5Mongolia",
+      "liveVideoId": "",
+      "officialSite": "",
+      "enabled": true,
+      "verified": true,
+      "notes": "Public UC ID verified via youtube.com/@TV5Mongolia."
+    },
+    {
+      "id": "ubs",
+      "displayName": "UBS",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCqMSnsz3S1dvpEJWuwhvKHw",
+      "handle": "@ubstelevisionofficial",
+      "liveVideoId": "",
+      "officialSite": "",
+      "enabled": true,
+      "verified": true,
+      "notes": "Public UC ID verified via youtube.com/@ubstelevisionofficial."
+    },
+    {
+      "id": "bloomberg-tv-mn",
+      "displayName": "Bloomberg TV Mongolia",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCx6Xj5Fr1AW2OycXyB9m67Q",
+      "handle": "@bloombergtvmongoliaofficial",
+      "liveVideoId": "",
+      "officialSite": "",
+      "enabled": true,
+      "verified": true,
+      "notes": "Public UC ID verified via youtube.com/user/bloombergtvmongolia → @bloombergtvmongoliaofficial."
+    },
+    {
+      "id": "c1",
+      "displayName": "C1 Television",
+      "kind": "youtubeLive",
+      "youtubeChannelId": "UCToP0d5CLAtUIsJTyFp7KSg",
+      "handle": "@C1television",
+      "liveVideoId": "",
+      "officialSite": "",
+      "enabled": true,
+      "verified": true,
+      "notes": "Public UC ID verified via youtube.com/@C1television."
+    }
+  ]
+}

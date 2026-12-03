@@ -761,8 +761,32 @@ abstract class AppLocalizations {
   /// No description provided for @tvLiveTvSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Official Mongolian live TV — coming soon. Curated public streams only.'**
+  /// **'Official Mongolian YouTube Live stations only. Tap a station when it is on air.'**
   String get tvLiveTvSubtitle;
+
+  /// No description provided for @tvLiveTvRightsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'More stations need rights or official streams before they can be added. No IPTV / M3U imports.'**
+  String get tvLiveTvRightsNote;
+
+  /// No description provided for @tvLiveTvEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified Live TV stations in the catalog yet.'**
+  String get tvLiveTvEmpty;
+
+  /// No description provided for @tvLiveTvOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not live on YouTube right now.'**
+  String tvLiveTvOffline(String name);
+
+  /// No description provided for @tvLiveTvResolveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open live stream: {error}'**
+  String tvLiveTvResolveError(String error);
 
   /// No description provided for @tvLibrarySubtitle.
   ///

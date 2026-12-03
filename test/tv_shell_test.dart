@@ -9,6 +9,7 @@ import 'package:monvlog/data/catalog_providers.dart';
 import 'package:monvlog/data/catalog_repository.dart';
 import 'package:monvlog/data/mock_catalog.dart';
 import 'package:monvlog/data/models/curated_channel.dart';
+import 'package:monvlog/data/models/live_tv_source.dart';
 import 'package:monvlog/features/tv/tv_shell.dart';
 import 'package:monvlog/l10n/app_localizations.dart';
 
@@ -101,6 +102,31 @@ void main() {
               ],
             );
           }),
+          liveTvCatalogProvider.overrideWith((ref) async {
+            return const LiveTvCatalogConfig(
+              version: 1,
+              stations: [
+                LiveTvSource(
+                  id: 'mnb',
+                  displayName: 'MNB (МҮОНРТ)',
+                  kind: 'youtubeLive',
+                  youtubeChannelId: 'UCwtT_d7LZ8BJpiDXHV5RaAw',
+                  handle: '@MongolianNationalBroadcaster',
+                  enabled: true,
+                  verified: true,
+                ),
+                LiveTvSource(
+                  id: 'mongol-tv',
+                  displayName: 'Mongol TV',
+                  kind: 'youtubeLive',
+                  youtubeChannelId: 'UC8w7GJOx4Y4MA4TQ3r3GrvA',
+                  handle: '@Mongol_TVHD',
+                  enabled: true,
+                  verified: true,
+                ),
+              ],
+            );
+          }),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -127,7 +153,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Official Mongolian live TV — coming soon. Curated public streams only.',
+        'Official Mongolian YouTube Live stations only. Tap a station when it is on air.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('MNB (МҮОНРТ)'), findsOneWidget);
+    expect(find.text('Mongol TV'), findsOneWidget);
+    expect(
+      find.text(
+        'More stations need rights or official streams before they can be added. No IPTV / M3U imports.',
       ),
       findsOneWidget,
     );

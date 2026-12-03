@@ -378,7 +378,25 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get tvLiveTvSubtitle =>
-      'Албан ёсны Монгол шууд ТВ — удахгүй. Зөвхөн кураторласан нийтийн сувгууд.';
+      'Зөвхөн албан ёсны Монгол YouTube Live сувгууд. Эфирт байх үед тоглуулна.';
+
+  @override
+  String get tvLiveTvRightsNote =>
+      'Бусад суваг эрх/албан ёсны стрим шаардлагатай. IPTV / M3U оруулахгүй.';
+
+  @override
+  String get tvLiveTvEmpty =>
+      'Баталгаажсан Шууд ТВ суваг каталогт байхгүй байна.';
+
+  @override
+  String tvLiveTvOffline(String name) {
+    return '$name одоогоор YouTube дээр шууд биш байна.';
+  }
+
+  @override
+  String tvLiveTvResolveError(String error) {
+    return 'Шууд нээж чадсангүй: $error';
+  }
 
   @override
   String get tvLibrarySubtitle =>
