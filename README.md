@@ -165,6 +165,7 @@ assets/
   brand/monvlog-tv-banner.png     # Android TV banner
   brand/monvlog-logo-mark.jpg
   config/curated_channels.json
+  config/live_tv_sources.json   # official YouTube Live TV allowlist (Шууд ТВ)
 docs/
   samsung-install.md      # Samsung phone + TV install (ADB / Play)
   samsung-tv-install.md   # TV-focused short link
@@ -190,7 +191,8 @@ netlify.toml              # publish build/web, SPA redirects at /
 
 ### TV
 - Near-black Netflix canvas, large posters, white D-pad focus rings
-- Left rail: Home · Creators · Search · Live TV · Library · Settings
+- Left rail: Home · Creators · Search · **Live TV (Шууд ТВ)** · Library · Settings
+- Live TV: curated official Mongolian YouTube Live stations from `assets/config/live_tv_sources.json` (optional remote `LIVE_TV_SOURCES_URL`); plays via `/play` when a live video id is known — no IPTV/M3U
 - Featured billboard + horizontal shelves from mock/live catalog
 
 ### Screenshots

@@ -209,7 +209,25 @@
   "tvNavSettings": "Settings",
   "tvCreatorsSubtitle": "Open a curated Mongolian channel to browse uploads and linked playlists.",
   "tvSearchSubtitle": "On-screen keyboard search lands in a later milestone.",
-  "tvLiveTvSubtitle": "Official Mongolian live TV — coming soon. Curated public streams only.",
+  "tvLiveTvSubtitle": "Official Mongolian YouTube Live stations only. Tap a station when it is on air.",
+  "tvLiveTvRightsNote": "More stations need rights or official streams before they can be added. No IPTV / M3U imports.",
+  "tvLiveTvEmpty": "No verified Live TV stations in the catalog yet.",
+  "tvLiveTvOffline": "{name} is not live on YouTube right now.",
+  "@tvLiveTvOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tvLiveTvResolveError": "Couldn’t open live stream: {error}",
+  "@tvLiveTvResolveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "tvLibrarySubtitle": "Continue watching + favorites (local) — stubbed.",
   "tvSettingsBlurb": "$3.99/mo via RevenueCat (stub). Samsung: Android TV / Google TV leanback. Stock Flutter does not ship Tizen — a Tizen plugin would be needed later for native Tizen builds.",
   "missingVideo": "Missing video",

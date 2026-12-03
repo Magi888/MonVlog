@@ -9,6 +9,8 @@ import '../../app/theme.dart';
 import '../../auth/admin_auth_providers.dart';
 import '../../data/catalog_providers.dart';
 import '../../data/catalog_repository.dart';
+import '../../data/models/live_tv_source.dart';
+import '../../data/models/video_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../locale/language_switch.dart';
 import '../home/widgets/shelf_row.dart';
@@ -249,10 +251,7 @@ class _TvSectionBody extends ConsumerWidget {
           subtitle: AppLocalizations.of(context).tvSearchSubtitle,
         );
       case 3:
-        return _TvPlaceholder(
-          title: AppLocalizations.of(context).tvNavLiveTv,
-          subtitle: AppLocalizations.of(context).tvLiveTvSubtitle,
-        );
+        return const _TvLiveTvSection();
       case 4:
         return _TvPlaceholder(
           title: AppLocalizations.of(context).tvNavLibrary,
@@ -325,6 +324,219 @@ class _TvCreatorsSection extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _TvLiveTvSection extends ConsumerWidget {
+  const _TvLiveTvSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final catalog = ref.watch(liveTvCatalogProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(36, 40, 36, 24),
+      child: catalog.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: MonVlogTheme.brandRed),
+        ),
+        error: (e, _) => Text(
+          l10n.catalogError('$e'),
+          style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
+        ),
+        data: (config) {
+          final stations = config.playable;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.tvNavLiveTv,
+                style: GoogleFonts.bebasNeue(
+                  color: MonVlogTheme.onBg,
+                  fontSize: 42,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.tvLiveTvSubtitle,
+                style: GoogleFonts.manrope(
+                  color: MonVlogTheme.muted,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.tvLiveTvRightsNote,
+                style: GoogleFonts.manrope(
+                  color: MonVlogTheme.muted,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: stations.isEmpty
+                    ? Text(
+                        l10n.tvLiveTvEmpty,
+                        style: GoogleFonts.manrope(
+                          color: MonVlogTheme.muted,
+                          fontSize: 15,
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: stations.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final station = stations[index];
+                          return _TvLiveTvTile(
+                            station: station,
+                            autofocus: index == 0,
+                          );
+                        },
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TvLiveTvTile extends ConsumerStatefulWidget {
+  const _TvLiveTvTile({
+    required this.station,
+    this.autofocus = false,
+  });
+
+  final LiveTvSource station;
+  final bool autofocus;
+
+  @override
+  ConsumerState<_TvLiveTvTile> createState() => _TvLiveTvTileState();
+}
+
+class _TvLiveTvTileState extends ConsumerState<_TvLiveTvTile> {
+  bool _focused = false;
+  bool _resolving = false;
+
+  Future<void> _openLive() async {
+    if (_resolving) return;
+    final l10n = AppLocalizations.of(context);
+    final station = widget.station;
+    setState(() => _resolving = true);
+    try {
+      final api = ref.read(youtubeApiClientProvider);
+      final result = await api.resolveLiveVideo(
+        channelId: station.youtubeChannelId,
+        channelName: station.displayName,
+        preferredLiveVideoId: station.liveVideoId,
+      );
+      if (!mounted) return;
+      final video = result.video;
+      if (video == null || video.id.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.tvLiveTvOffline(station.displayName))),
+        );
+        return;
+      }
+      final item = VideoItem(
+        id: video.id,
+        title: video.title.isNotEmpty ? video.title : station.displayName,
+        channelName: station.displayName,
+        channelId: station.youtubeChannelId,
+        thumbnailUrl: video.thumbnailUrl,
+        description: video.description,
+        durationLabel: 'LIVE',
+        publishedAt: video.publishedAt,
+      );
+      context.push('/play', extra: item);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.tvLiveTvResolveError('$e'))),
+      );
+    } finally {
+      if (mounted) setState(() => _resolving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final station = widget.station;
+    final subtitle = station.handle.isNotEmpty
+        ? station.handle
+        : station.youtubeChannelId;
+    return FocusableActionDetector(
+      autofocus: widget.autofocus,
+      onShowFocusHighlight: (focused) => setState(() => _focused = focused),
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.select): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _openLive();
+            return null;
+          },
+        ),
+      },
+      child: Material(
+        color: _focused ? MonVlogTheme.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          onTap: _resolving ? null : _openLive,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              children: [
+                const Icon(Icons.sensors_rounded, color: MonVlogTheme.coral),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        station.displayName,
+                        style: GoogleFonts.manrope(
+                          color: MonVlogTheme.onBg,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.manrope(
+                          color: MonVlogTheme.muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_resolving)
+                  const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: MonVlogTheme.brandRed,
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.play_circle_outline_rounded,
+                    color: MonVlogTheme.muted,
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
