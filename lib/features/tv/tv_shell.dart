@@ -34,6 +34,7 @@ class _TvShellState extends ConsumerState<TvShell> {
     (Icons.home_rounded, l10n.tvNavHome),
     (Icons.people_outline_rounded, l10n.tvNavCreators),
     (Icons.search_rounded, l10n.tvNavSearch),
+    (Icons.live_tv_rounded, l10n.tvNavLiveTv),
     (Icons.video_library_outlined, l10n.tvNavLibrary),
     (Icons.settings_outlined, l10n.tvNavSettings),
   ];
@@ -41,7 +42,7 @@ class _TvShellState extends ConsumerState<TvShell> {
   @override
   void initState() {
     super.initState();
-    _section = widget.initialSection.clamp(0, 4);
+    _section = widget.initialSection.clamp(0, 5);
   }
 
   @override
@@ -248,6 +249,11 @@ class _TvSectionBody extends ConsumerWidget {
           subtitle: AppLocalizations.of(context).tvSearchSubtitle,
         );
       case 3:
+        return _TvPlaceholder(
+          title: AppLocalizations.of(context).tvNavLiveTv,
+          subtitle: AppLocalizations.of(context).tvLiveTvSubtitle,
+        );
+      case 4:
         return _TvPlaceholder(
           title: AppLocalizations.of(context).tvNavLibrary,
           subtitle: AppLocalizations.of(context).tvLibrarySubtitle,

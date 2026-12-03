@@ -60,6 +60,7 @@ void main() {
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Creators'), findsOneWidget);
+    expect(find.text('Live TV'), findsOneWidget);
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('FEATURED'), findsOneWidget);
     expect(find.text('Featured'), findsOneWidget);
@@ -121,6 +122,15 @@ void main() {
     await tester.tap(find.text('Creators'));
     await tester.pumpAndSettle();
     expect(find.text('Gremix'), findsOneWidget);
+
+    await tester.tap(find.text('Live TV'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Official Mongolian live TV — coming soon. Curated public streams only.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

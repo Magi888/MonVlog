@@ -31,7 +31,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 4. Open **MonVlog** from the TV **Apps** row (leanback banner 320×180).
-5. Splash detects Android TV / wide landscape → Netflix-style **`/tv`** shell (left rail: Home · Creators · Search · Library · Settings).
+5. Splash detects Android TV / wide landscape → Netflix-style **`/tv`** shell (left rail: Home · Creators · Search · Live TV · Library · Settings).
 6. D-pad: move focus on shelves / creator list → **Select** opens detail → **Play** starts the in-app YouTube player (`/play`). Back exits player → detail → catalog.
 
 **USB stick:** some Google TV builds allow installing an APK from a USB drive via a file manager. Prefer ADB when possible.
