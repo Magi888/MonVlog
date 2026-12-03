@@ -3,19 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/form_factor.dart';
 import '../../app/theme.dart';
 import '../../data/models/video_item.dart';
 import '../../l10n/app_localizations.dart';
-import '../../platform/youtube_intent.dart';
 
 String _browseHome(BuildContext context) =>
     FormFactor.isTvLayout(context) ? '/tv' : '/phone';
 
-/// Video metadata + Play (in-app player) / Open in YouTube.
-///
-/// Phone uses a vertical scroll layout; TV keeps the leanback side-by-side UI.
+/// Video metadata + Play (in-app player). Phone scrolls; TV is leanback side-by-side.
 class VideoDetailScreen extends StatefulWidget {
   const VideoDetailScreen({super.key, required this.item});
 
@@ -59,10 +57,6 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
     context.push('/play', extra: widget.item);
   }
 
-  Future<void> _openExternal() async {
-    await YoutubeIntent.openWatchUrl(widget.item.id);
-  }
-
   void _goBack() {
     if (context.canPop()) {
       context.pop();
@@ -101,7 +95,8 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final item = widget.item;
     final top = MediaQuery.paddingOf(context).top;
-    final metaBits = _metaBits(item);
+    final publishedLabel = _formatPublished(context, item.publishedAt);
+    final secondaryMeta = _secondaryMetaBits(item);
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
@@ -114,6 +109,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                 IconButton(
                   onPressed: _goBack,
                   icon: const Icon(Icons.arrow_back, color: MonVlogTheme.onBg),
+                  tooltip: l10n.back,
                 ),
                 Expanded(
                   child: Text(
@@ -156,14 +152,37 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                     height: 1.25,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  metaBits.join(' · '),
-                  style: GoogleFonts.manrope(
-                    fontSize: 13,
-                    color: MonVlogTheme.muted,
+                if (item.channelName.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    item.channelName,
+                    style: GoogleFonts.manrope(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: MonVlogTheme.onBg,
+                    ),
                   ),
-                ),
+                ],
+                if (publishedLabel != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.publishedOn(publishedLabel),
+                    style: GoogleFonts.manrope(
+                      fontSize: 13,
+                      color: MonVlogTheme.muted,
+                    ),
+                  ),
+                ],
+                if (secondaryMeta.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    secondaryMeta.join(' · '),
+                    style: GoogleFonts.manrope(
+                      fontSize: 13,
+                      color: MonVlogTheme.muted,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
@@ -183,29 +202,6 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                       style: GoogleFonts.manrope(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _openExternal,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: MonVlogTheme.onBg,
-                      side: const BorderSide(color: MonVlogTheme.muted),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    icon: const Icon(Icons.open_in_new, size: 18),
-                    label: Text(
-                      l10n.openInYoutube,
-                      style: GoogleFonts.manrope(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
                       ),
                     ),
                   ),
@@ -233,7 +229,8 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
   Widget _buildTv(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final item = widget.item;
-    final metaBits = _metaBits(item);
+    final publishedLabel = _formatPublished(context, item.publishedAt);
+    final secondaryMeta = _secondaryMetaBits(item);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(48, 40, 48, 40),
@@ -265,14 +262,37 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                     height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  metaBits.join(' · '),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: MonVlogTheme.muted,
+                if (item.channelName.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    item.channelName,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: MonVlogTheme.onBg,
+                    ),
                   ),
-                ),
+                ],
+                if (publishedLabel != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.publishedOn(publishedLabel),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: MonVlogTheme.muted,
+                    ),
+                  ),
+                ],
+                if (secondaryMeta.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    secondaryMeta.join(' · '),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: MonVlogTheme.muted,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Expanded(
                   child: SingleChildScrollView(
@@ -301,10 +321,6 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                       onPressed: _onPlay,
                     ),
                     _TvButton(
-                      label: l10n.openInYoutube,
-                      onPressed: _openExternal,
-                    ),
-                    _TvButton(
                       label: l10n.back,
                       onPressed: _goBack,
                     ),
@@ -318,15 +334,18 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
     );
   }
 
-  List<String> _metaBits(VideoItem item) {
-    final published = item.publishedAt;
+  /// Duration / views only — channel and published date render on their own lines.
+  List<String> _secondaryMetaBits(VideoItem item) {
     return <String>[
-      if (item.channelName.isNotEmpty) item.channelName,
       if (item.durationLabel.isNotEmpty) item.durationLabel,
-      if (published != null)
-        '${published.year}-${published.month.toString().padLeft(2, '0')}-${published.day.toString().padLeft(2, '0')}',
       if (item.viewCount != null) _formatViews(item.viewCount!),
     ];
+  }
+
+  static String? _formatPublished(BuildContext context, DateTime? published) {
+    if (published == null) return null;
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.yMMMMd(locale).format(published.toLocal());
   }
 
   static String _formatViews(int count) {
