@@ -58,10 +58,11 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Featured'), findsOneWidget);
+    expect(find.text('Continue watching'), findsOneWidget);
     expect(find.textContaining('Mock'), findsWidgets);
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(find.text('New from creators'), findsOneWidget);
+    expect(find.text('Gremix'), findsWidgets);
+    expect(find.text('Positive Mongolians'), findsWidgets);
   });
 }

@@ -6,7 +6,6 @@ import 'curated_channels_loader.dart';
 import 'live_tv_sources_loader.dart';
 import 'models/curated_channel.dart';
 import 'models/live_tv_source.dart';
-import 'shelf_categorizer.dart';
 import 'youtube/youtube_api_client.dart';
 import 'youtube/youtube_search_models.dart';
 
@@ -25,10 +24,6 @@ final liveTvCatalogProvider = FutureProvider<LiveTvCatalogConfig>((ref) {
 
 final catalogStoreProvider = Provider<CatalogStore>((ref) {
   return CatalogStore(loader: ref.watch(curatedChannelsLoaderProvider));
-});
-
-final shelfCategorizerProvider = Provider<ShelfCategorizer>((ref) {
-  return const ShelfCategorizer();
 });
 
 /// Merged curated catalog (asset/remote + local admin overrides).
@@ -51,7 +46,6 @@ final catalogRepositoryProvider = FutureProvider<CatalogRepository>((ref) async 
     api: ref.watch(youtubeApiClientProvider),
     curated: curated,
     playlists: playlists,
-    categorizer: ref.watch(shelfCategorizerProvider),
   );
 });
 

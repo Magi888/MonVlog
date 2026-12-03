@@ -59,10 +59,7 @@ class _WatchBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final source = snapshot.isMock ? l10n.mockCatalog : l10n.liveYoutube;
-    final featured = snapshot.shelves.isNotEmpty &&
-            snapshot.shelves.first.items.isNotEmpty
-        ? snapshot.shelves.first.items.first
-        : null;
+    final featured = snapshot.featuredItem;
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),

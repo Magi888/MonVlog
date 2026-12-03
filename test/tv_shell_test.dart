@@ -64,11 +64,12 @@ void main() {
     expect(find.text('Live TV'), findsOneWidget);
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('FEATURED'), findsOneWidget);
-    expect(find.text('Featured'), findsOneWidget);
-    // Scroll to bring lower shelves into the lazy sliver cache.
+    expect(find.text('Continue watching'), findsOneWidget);
+    // Scroll to bring named channel shelves into the lazy sliver cache.
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -400));
     await tester.pumpAndSettle();
-    expect(find.text('New from creators'), findsOneWidget);
+    expect(find.text('Gremix'), findsWidgets);
+    expect(find.text('Positive Mongolians'), findsWidgets);
   });
 
   testWidgets('TV rail Creators and Settings are reachable', (tester) async {
