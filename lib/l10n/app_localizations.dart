@@ -728,6 +728,12 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get tvNavSearch;
 
+  /// No description provided for @tvNavLiveTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Live TV'**
+  String get tvNavLiveTv;
+
   /// No description provided for @tvNavLibrary.
   ///
   /// In en, this message translates to:
@@ -751,6 +757,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On-screen keyboard search lands in a later milestone.'**
   String get tvSearchSubtitle;
+
+  /// No description provided for @tvLiveTvSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Mongolian live TV — coming soon. Curated public streams only.'**
+  String get tvLiveTvSubtitle;
 
   /// No description provided for @tvLibrarySubtitle.
   ///

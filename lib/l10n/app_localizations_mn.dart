@@ -360,6 +360,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get tvNavSearch => 'Хайлт';
 
   @override
+  String get tvNavLiveTv => 'Шууд ТВ';
+
+  @override
   String get tvNavLibrary => 'Сан';
 
   @override
@@ -372,6 +375,10 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get tvSearchSubtitle =>
       'Дэлгэцийн гар хайлт дараагийн шатанд нэмэгдэнэ.';
+
+  @override
+  String get tvLiveTvSubtitle =>
+      'Албан ёсны Монгол шууд ТВ — удахгүй. Зөвхөн кураторласан нийтийн сувгууд.';
 
   @override
   String get tvLibrarySubtitle =>

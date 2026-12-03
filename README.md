@@ -190,7 +190,7 @@ netlify.toml              # publish build/web, SPA redirects at /
 
 ### TV
 - Near-black Netflix canvas, large posters, white D-pad focus rings
-- Left rail: Home · Creators · Search · Library · Settings
+- Left rail: Home · Creators · Search · Live TV · Library · Settings
 - Featured billboard + horizontal shelves from mock/live catalog
 
 ### Screenshots

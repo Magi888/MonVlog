@@ -358,6 +358,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvNavSearch => 'Search';
 
   @override
+  String get tvNavLiveTv => 'Live TV';
+
+  @override
   String get tvNavLibrary => 'Library';
 
   @override
@@ -370,6 +373,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tvSearchSubtitle =>
       'On-screen keyboard search lands in a later milestone.';
+
+  @override
+  String get tvLiveTvSubtitle =>
+      'Official Mongolian live TV — coming soon. Curated public streams only.';
 
   @override
   String get tvLibrarySubtitle =>
