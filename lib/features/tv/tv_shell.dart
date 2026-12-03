@@ -449,7 +449,7 @@ class _TvSettingsSection extends ConsumerWidget {
           const SizedBox(height: 10),
           const LanguageSwitchTile(),
           const SizedBox(height: 20),
-          if (isAdmin)
+          if (isAdmin) ...[
             FilledButton.icon(
               onPressed: () => context.go('/admin/catalog'),
               icon: const Icon(Icons.admin_panel_settings_outlined),
@@ -464,8 +464,28 @@ class _TvSettingsSection extends ConsumerWidget {
                   vertical: 16,
                 ),
               ),
-            )
-          else
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await ref.read(adminSessionProvider.notifier).logout();
+                if (context.mounted) context.go('/admin/login');
+              },
+              icon: const Icon(Icons.logout_rounded),
+              label: Text(
+                l10n.signOut,
+                style: GoogleFonts.manrope(fontWeight: FontWeight.w700),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: MonVlogTheme.onBg,
+                side: const BorderSide(color: MonVlogTheme.muted),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+              ),
+            ),
+          ] else
             TextButton.icon(
               onPressed: () => context.go('/admin/login'),
               icon: const Icon(Icons.lock_outline_rounded),

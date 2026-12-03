@@ -126,5 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Language'), findsWidgets);
     expect(find.text('Admin sign-in'), findsOneWidget);
+    expect(find.text('Sign out'), findsNothing);
+    expect(find.text('Open catalog admin'), findsNothing);
   });
 }
