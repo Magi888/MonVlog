@@ -87,7 +87,7 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: MonVlogTheme.dark,
-          home: const TvShell(initialSection: 4),
+          home: const TvShell(initialSection: 5),
         ),
       ),
     );
@@ -109,11 +109,11 @@ void main() {
 
     final auth = await signedInAdminAuth();
     final router = GoRouter(
-      initialLocation: '/tv',
+      initialLocation: '/tv/settings',
       routes: [
         GoRoute(
-          path: '/tv',
-          builder: (_, __) => const TvShell(initialSection: 4),
+          path: '/tv/settings',
+          builder: (_, __) => const TvShell(initialSection: 5),
         ),
         GoRoute(
           path: '/admin/login',
@@ -257,7 +257,7 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: MonVlogTheme.dark,
-          home: const TvShell(initialSection: 4),
+          home: const TvShell(initialSection: 5),
         ),
       ),
     );

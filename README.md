@@ -20,7 +20,7 @@ shell in **desktop Chrome** for PC browser watching.
 | **Phone community** | `/phone` | EUROPE TOUR hero, Invite / Оператор, tabs incl. **МОНГОЛ ВЛОГ & КОНТЕНТ**, All Video Channels cards |
 | **Phone Watch** | Watch tab / `/phone/watch` | Netflix-style dark horizontal rails (mock catalog) |
 | **Phone Profile** | Profile tab / `/phone/profile` | Guest account + admin sign-in + **mn/en language switch** (bottom menu always visible) |
-| **TV / Samsung living room** | `/tv` (legacy `/home` alias) | Left rail + focusable shelves; **no** phone bottom bar. On phone viewports `/home` redirects to `/phone` so the bottom menu (Community / Watch / Profile) always shows. |
+| **TV / Samsung living room** | `/tv` (+ `/tv/live`, `/tv/settings`, …; legacy `/home`) | Left rail + focusable shelves; **no** phone bottom bar. Rail tabs update the URL so reload keeps Live TV / Library / Settings. On phone viewports `/home` redirects to `/phone` so the bottom menu (Community / Watch / Profile) always shows. |
 | **PC browser (Flutter web)** | `/tv` on wide Chrome | Same Netflix shell for desktop monitors; mouse hover + drag on shelves; in-app `/play` iframe. Narrow Chrome windows keep the phone shell. Guide: [`docs/web.md`](docs/web.md). |
 | **Entry / login** | `/login` or `/admin/login` | Branded MonVlog gate: admin Login (password + optional biometric unlock) or **Continue as guest** |
 | **Admin catalog** | `/admin/catalog` | Link YouTube channel/playlist by URL (admin only); optional name search |

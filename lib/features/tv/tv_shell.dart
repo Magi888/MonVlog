@@ -19,10 +19,28 @@ import '../home/widgets/shelf_row.dart';
 ///
 /// Used for Android TV / Google TV (Samsung) and wide desktop Chrome.
 /// Left rail navigation — no phone bottom bar.
+///
+/// Section selection is URL-backed (`/tv`, `/tv/live`, …) so browser reload
+/// restores the same tab. Phone routes are unchanged.
 class TvShell extends ConsumerStatefulWidget {
   const TvShell({super.key, this.initialSection = 0});
 
   final int initialSection;
+
+  /// Deep-link paths for each left-rail section (index order).
+  static const sectionPaths = <String>[
+    '/tv',
+    '/tv/creators',
+    '/tv/search',
+    '/tv/live',
+    '/tv/library',
+    '/tv/settings',
+  ];
+
+  static int sectionForPath(String path) {
+    final index = sectionPaths.indexOf(path);
+    return index < 0 ? 0 : index;
+  }
 
   @override
   ConsumerState<TvShell> createState() => _TvShellState();
@@ -44,13 +62,37 @@ class _TvShellState extends ConsumerState<TvShell> {
   @override
   void initState() {
     super.initState();
-    _section = widget.initialSection.clamp(0, 5);
+    _section = widget.initialSection.clamp(0, TvShell.sectionPaths.length - 1);
+  }
+
+  @override
+  void didUpdateWidget(covariant TvShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSection != widget.initialSection) {
+      _section =
+          widget.initialSection.clamp(0, TvShell.sectionPaths.length - 1);
+    }
   }
 
   @override
   void dispose() {
     _contentFocus.dispose();
     super.dispose();
+  }
+
+  void _selectSection(int i) {
+    if (i == _section) return;
+    final path = TvShell.sectionPaths[i];
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      final current = GoRouterState.of(context).uri.path;
+      if (current != path) {
+        // Route swap rebuilds TvShell with the matching initialSection.
+        router.go(path);
+        return;
+      }
+    }
+    setState(() => _section = i);
   }
 
   @override
@@ -64,7 +106,7 @@ class _TvShellState extends ConsumerState<TvShell> {
           _TvLeftRail(
             selected: _section,
             items: nav,
-            onSelect: (i) => setState(() => _section = i),
+            onSelect: _selectSection,
             onMoveRight: () => _contentFocus.requestFocus(),
           ),
           Expanded(
@@ -116,7 +158,8 @@ class _TvLeftRail extends StatelessWidget {
               icon: items[i].$1,
               label: items[i].$2,
               selected: selected == i,
-              autofocus: i == 0,
+              // Focus the active tab on cold start/reload (not always Home).
+              autofocus: i == selected,
               onSelect: () => onSelect(i),
               onMoveRight: onMoveRight,
             ),

@@ -79,12 +79,53 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home',
         name: 'home',
-        builder: (context, state) => const TvShell(),
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(),
+        ),
       ),
+      // TV rail deep links so reload keeps the selected section (e.g. /tv/live).
+      // NoTransitionPage avoids stacking left rails during tab swaps.
       GoRoute(
         path: '/tv',
         name: 'tv',
-        builder: (context, state) => const TvShell(),
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(),
+        ),
+      ),
+      GoRoute(
+        path: '/tv/creators',
+        name: 'tv-creators',
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(initialSection: 1),
+        ),
+      ),
+      GoRoute(
+        path: '/tv/search',
+        name: 'tv-search',
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(initialSection: 2),
+        ),
+      ),
+      GoRoute(
+        path: '/tv/live',
+        name: 'tv-live',
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(initialSection: 3),
+        ),
+      ),
+      GoRoute(
+        path: '/tv/library',
+        name: 'tv-library',
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(initialSection: 4),
+        ),
+      ),
+      GoRoute(
+        path: '/tv/settings',
+        name: 'tv-settings',
+        pageBuilder: (context, state) => const NoTransitionPage<void>(
+          child: TvShell(initialSection: 5),
+        ),
       ),
       GoRoute(
         path: '/login',
