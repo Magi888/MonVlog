@@ -209,15 +209,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchYoutubeChannelsOptional => 'Optional: search by name';
 
   @override
-  String get catalogAdminBlurb =>
-      'Prefer pasting a channel or playlist URL above. Name search is secondary (needs YOUTUBE_API_KEY for live results).';
+  String get searchByNameTitle => 'Search by name';
 
   @override
-  String get linkChannelTitle => 'Link a YouTube channel';
+  String get catalogAdminBlurb =>
+      'Secondary. Live results need YOUTUBE_API_KEY; without it you’ll see sample hits.';
+
+  @override
+  String get linkChannelPlaylistTitle => 'Link channel or playlist';
+
+  @override
+  String get linkChannelPlaylistBlurb =>
+      'Paste a YouTube URL or id. Prefer this over name search.';
+
+  @override
+  String get linkChannelTitle => 'Channel';
 
   @override
   String get linkChannelBlurb =>
-      'Paste a common YouTube channel link (/@handle, /channel/UC…, /c/…, /user/…, youtube.com/vanity) or bare UC id. Share junk (?si=) is ignored. Prefer YOUTUBE_API_KEY for live resolve.';
+      'URL or UC id (/@handle, /channel/UC…, /c/…, vanity). Share junk (?si=) is ignored.';
 
   @override
   String get channelLinkHint => 'youtube.com/@handle, /channel/UC…, or vanity';
@@ -231,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelLinkNeedsApiKey =>
-      'This @handle / vanity /c/ /user/ link needs YOUTUBE_API_KEY (recommended: --dart-define=YOUTUBE_API_KEY=...). Or open the channel on YouTube → Share / About and paste the /channel/UC… id instead.';
+      'This @handle / vanity /c/ /user/ link needs an API key. Paste a /channel/UC… id instead, or set --dart-define=YOUTUBE_API_KEY=…';
 
   @override
   String addedChannelMock(String name) {
@@ -244,15 +254,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youtubeApiKeyMissingBanner =>
-      'YOUTUBE_API_KEY missing. Paste /channel/UC… (or bare UC id) to link now with mock metadata. For @handle / vanity /c/ /user/, set --dart-define=YOUTUBE_API_KEY=YOUR_KEY (recommended) — or copy the UC id from YouTube Share/About.';
+  String get youtubeApiKeyTipTitle => 'API key not set — tap for tip';
 
   @override
-  String get linkPlaylistTitle => 'Link a YouTube playlist';
+  String get youtubeApiKeyMissingBanner =>
+      'Paste /channel/UC… (or a bare UC id) to link now. @handle, vanity, and name search need --dart-define=YOUTUBE_API_KEY=YOUR_KEY — or copy the UC id from YouTube Share/About.';
+
+  @override
+  String get linkPlaylistTitle => 'Playlist';
 
   @override
   String get linkPlaylistBlurb =>
-      'Paste a playlist URL or ID (list=PL…). Resolves title/channel via the YouTube API when a key is set.';
+      'Playlist URL or ID (list=PL…). Title/channel resolve when a key is set.';
 
   @override
   String get playlistLinkHint => 'https://youtube.com/playlist?list=PL… or PL…';
@@ -312,7 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mockSearchBanner =>
-      'Mock search — YouTube API key not configured. Prefer linking by channel URL above, or pass --dart-define=YOUTUBE_API_KEY=...';
+      'Sample results — add YOUTUBE_API_KEY for live search.';
 
   @override
   String get playlist => 'Playlist';

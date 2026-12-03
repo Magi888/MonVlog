@@ -23,10 +23,20 @@ class AdminCatalogScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
+  static const double _formMaxWidth = 720;
+
   final _channelLinkCtrl = TextEditingController();
   final _playlistLinkCtrl = TextEditingController();
   final _searchCtrl = TextEditingController();
-  String? _status;
+
+  /// Status shown under the action that produced it.
+  String? _channelStatus;
+  bool _channelStatusError = false;
+  String? _playlistStatus;
+  bool _playlistStatusError = false;
+  String? _searchStatus;
+  bool _searchStatusError = false;
+
   bool _linkingChannel = false;
   bool _linkingPlaylist = false;
 
@@ -39,6 +49,10 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
   }
 
   Future<void> _runSearch() async {
+    setState(() {
+      _searchStatus = null;
+      _searchStatusError = false;
+    });
     ref.read(channelSearchQueryProvider.notifier).state =
         _searchCtrl.text.trim();
   }
@@ -53,7 +67,10 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
         channelId: hit.channelId,
         channelName: hit.channelTitle,
       );
-      setState(() => _status = l10n.addedPlaylist(hit.title));
+      setState(() {
+        _searchStatus = l10n.addedPlaylist(hit.title);
+        _searchStatusError = false;
+      });
     } else {
       final channel = await store.addChannel(
         channelId: hit.id,
@@ -61,12 +78,13 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
         handle: hit.channelTitle.isNotEmpty ? '@${hit.channelTitle}' : '',
         descriptionForHeuristic: hit.description,
       );
-      setState(
-        () => _status = l10n.addedChannel(
+      setState(() {
+        _searchStatus = l10n.addedChannel(
           channel.displayName,
           ShelfTypes.localizedTitle(channel.category, l10n),
-        ),
-      );
+        );
+        _searchStatusError = false;
+      });
     }
     ref.invalidate(curatedCatalogProvider);
     ref.invalidate(localPlaylistsProvider);
@@ -80,13 +98,17 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
     // strips ?si= and other share query junk; accepts missing https://.
     final refParsed = YoutubeIdParser.parseChannelRef(raw);
     if (refParsed == null) {
-      setState(() => _status = l10n.invalidChannelLink);
+      setState(() {
+        _channelStatus = l10n.invalidChannelLink;
+        _channelStatusError = true;
+      });
       return;
     }
 
     setState(() {
       _linkingChannel = true;
-      _status = null;
+      _channelStatus = null;
+      _channelStatusError = false;
     });
 
     try {
@@ -96,16 +118,20 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
 
       if (result.needsApiKey) {
         // Localized helper: recommend API key or paste /channel/UC… id.
-        setState(() => _status = l10n.channelLinkNeedsApiKey);
+        setState(() {
+          _channelStatus = l10n.channelLinkNeedsApiKey;
+          _channelStatusError = true;
+        });
         return;
       }
       final meta = result.channel;
       if (meta == null || meta.id.isEmpty) {
-        setState(
-          () => _status = result.message.isNotEmpty
+        setState(() {
+          _channelStatus = result.message.isNotEmpty
               ? result.message
-              : l10n.channelLinkError('not found'),
-        );
+              : l10n.channelLinkError('not found');
+          _channelStatusError = true;
+        });
         return;
       }
 
@@ -131,17 +157,21 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
       ref.invalidate(homeCatalogProvider);
       if (!mounted) return;
       setState(() {
-        _status = meta.isMock
+        _channelStatus = meta.isMock
             ? l10n.addedChannelMock(channel.displayName)
             : l10n.addedChannel(
                 channel.displayName,
                 ShelfTypes.localizedTitle(channel.category, l10n),
               );
+        _channelStatusError = false;
         _channelLinkCtrl.clear();
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _status = l10n.channelLinkError('$e'));
+      setState(() {
+        _channelStatus = l10n.channelLinkError('$e');
+        _channelStatusError = true;
+      });
     } finally {
       if (mounted) setState(() => _linkingChannel = false);
     }
@@ -152,13 +182,17 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
     final raw = _playlistLinkCtrl.text.trim();
     final playlistId = YoutubeIdParser.parsePlaylistId(raw);
     if (playlistId == null) {
-      setState(() => _status = l10n.invalidPlaylistLink);
+      setState(() {
+        _playlistStatus = l10n.invalidPlaylistLink;
+        _playlistStatusError = true;
+      });
       return;
     }
 
     setState(() {
       _linkingPlaylist = true;
-      _status = null;
+      _playlistStatus = null;
+      _playlistStatusError = false;
     });
 
     try {
@@ -193,14 +227,18 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
       ref.invalidate(homeCatalogProvider);
       if (!mounted) return;
       setState(() {
-        _status = meta?.isMock == true
+        _playlistStatus = meta?.isMock == true
             ? l10n.addedPlaylistMock(title)
             : l10n.addedPlaylist(title);
+        _playlistStatusError = false;
         _playlistLinkCtrl.clear();
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _status = l10n.playlistLinkError('$e'));
+      setState(() {
+        _playlistStatus = l10n.playlistLinkError('$e');
+        _playlistStatusError = true;
+      });
     } finally {
       if (mounted) setState(() => _linkingPlaylist = false);
     }
@@ -217,6 +255,31 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
     await ref.read(adminSessionProvider.notifier).logout();
     if (mounted) context.go('/admin/login');
   }
+
+  InputDecoration _fieldDecoration({
+    required String hint,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.manrope(color: MonVlogTheme.muted),
+      filled: true,
+      fillColor: MonVlogTheme.communitySurface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      prefixIcon: Icon(icon),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    );
+  }
+
+  ButtonStyle get _primaryButtonStyle => FilledButton.styleFrom(
+        backgroundColor: MonVlogTheme.brandRed,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        minimumSize: const Size(0, 48),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +299,7 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
     final catalog = ref.watch(curatedCatalogProvider);
     final playlists = ref.watch(localPlaylistsProvider);
     final hasApiKey = YoutubeConfig.hasApiKey;
+    final query = ref.watch(channelSearchQueryProvider).trim();
 
     return Scaffold(
       backgroundColor: MonVlogTheme.communityBg,
@@ -262,394 +326,520 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            l10n.linkChannelTitle,
-            style: GoogleFonts.manrope(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: MonVlogTheme.onBg,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.linkChannelBlurb,
-            style: GoogleFonts.manrope(
-              color: MonVlogTheme.muted,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-          if (!hasApiKey) ...[
-            const SizedBox(height: 12),
-            _MockBanner(message: l10n.youtubeApiKeyMissingBanner),
-          ],
-          const SizedBox(height: 12),
-          Row(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
-              Expanded(
-                child: TextField(
+              if (!hasApiKey) ...[
+                _ApiKeyTip(
+                  title: l10n.youtubeApiKeyTipTitle,
+                  body: l10n.youtubeApiKeyMissingBanner,
+                ),
+                const SizedBox(height: 20),
+              ],
+
+              // —— Primary: link channel / playlist ——
+              _SectionLabel(
+                title: l10n.linkChannelPlaylistTitle,
+                subtitle: l10n.linkChannelPlaylistBlurb,
+                primary: true,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.linkChannelTitle,
+                style: GoogleFonts.manrope(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MonVlogTheme.onBg,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.linkChannelBlurb,
+                style: GoogleFonts.manrope(
+                  color: MonVlogTheme.muted,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _ActionRow(
+                field: TextField(
                   controller: _channelLinkCtrl,
                   style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
-                  decoration: InputDecoration(
-                    hintText: l10n.channelLinkHint,
-                    hintStyle: GoogleFonts.manrope(color: MonVlogTheme.muted),
-                    filled: true,
-                    fillColor: MonVlogTheme.communitySurface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.link_rounded),
+                  decoration: _fieldDecoration(
+                    hint: l10n.channelLinkHint,
+                    icon: Icons.link_rounded,
                   ),
                   onSubmitted: (_) {
                     if (!_linkingChannel) _linkChannelByUrl();
                   },
                 ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton(
-                onPressed: _linkingChannel ? null : _linkChannelByUrl,
-                style: FilledButton.styleFrom(
-                  backgroundColor: MonVlogTheme.brandRed,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
-                  ),
-                ),
-                child: _linkingChannel
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+                button: FilledButton(
+                  onPressed: _linkingChannel ? null : _linkChannelByUrl,
+                  style: _primaryButtonStyle,
+                  child: _linkingChannel
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          l10n.linkChannel,
+                          style: GoogleFonts.manrope(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      )
-                    : Text(
-                        l10n.linkChannel,
-                        style: GoogleFonts.manrope(fontWeight: FontWeight.w700),
-                      ),
+                ),
               ),
-            ],
-          ),
-          if (_status != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _status!,
-              style: GoogleFonts.manrope(
-                color: MonVlogTheme.coral,
-                fontSize: 13,
+              if (_channelStatus != null) ...[
+                const SizedBox(height: 8),
+                _InlineStatus(
+                  message: _channelStatus!,
+                  isError: _channelStatusError,
+                ),
+              ],
+              const SizedBox(height: 20),
+              Text(
+                l10n.linkPlaylistTitle,
+                style: GoogleFonts.manrope(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MonVlogTheme.onBg,
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: 28),
-          Text(
-            l10n.linkPlaylistTitle,
-            style: GoogleFonts.manrope(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: MonVlogTheme.onBg,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.linkPlaylistBlurb,
-            style: GoogleFonts.manrope(
-              color: MonVlogTheme.muted,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
+              const SizedBox(height: 4),
+              Text(
+                l10n.linkPlaylistBlurb,
+                style: GoogleFonts.manrope(
+                  color: MonVlogTheme.muted,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _ActionRow(
+                field: TextField(
                   controller: _playlistLinkCtrl,
                   style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
-                  decoration: InputDecoration(
-                    hintText: l10n.playlistLinkHint,
-                    hintStyle: GoogleFonts.manrope(color: MonVlogTheme.muted),
-                    filled: true,
-                    fillColor: MonVlogTheme.communitySurface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.playlist_add_rounded),
+                  decoration: _fieldDecoration(
+                    hint: l10n.playlistLinkHint,
+                    icon: Icons.playlist_add_rounded,
                   ),
                   onSubmitted: (_) {
                     if (!_linkingPlaylist) _linkPlaylistByUrlOrId();
                   },
                 ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton(
-                onPressed: _linkingPlaylist ? null : _linkPlaylistByUrlOrId,
-                style: FilledButton.styleFrom(
-                  backgroundColor: MonVlogTheme.brandRed,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
-                  ),
-                ),
-                child: _linkingPlaylist
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+                button: FilledButton(
+                  onPressed: _linkingPlaylist ? null : _linkPlaylistByUrlOrId,
+                  style: _primaryButtonStyle,
+                  child: _linkingPlaylist
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          l10n.linkPlaylist,
+                          style: GoogleFonts.manrope(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      )
-                    : Text(
-                        l10n.linkPlaylist,
-                        style: GoogleFonts.manrope(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (_playlistStatus != null) ...[
+                const SizedBox(height: 8),
+                _InlineStatus(
+                  message: _playlistStatus!,
+                  isError: _playlistStatusError,
+                ),
+              ],
+
+              const SizedBox(height: 28),
+              Divider(
+                height: 1,
+                color: MonVlogTheme.muted.withValues(alpha: 0.2),
+              ),
+              const SizedBox(height: 20),
+
+              // —— Secondary: search by name ——
+              KeyedSubtree(
+                key: const Key('admin_catalog_search_section'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _SectionLabel(
+                      title: l10n.searchByNameTitle,
+                      subtitle: l10n.catalogAdminBlurb,
+                      primary: false,
+                    ),
+                    const SizedBox(height: 10),
+                    _ActionRow(
+                      field: TextField(
+                        controller: _searchCtrl,
+                        style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
+                        decoration: _fieldDecoration(
+                          hint: l10n.channelNameHint,
+                          icon: Icons.search_rounded,
+                        ),
+                        onSubmitted: (_) => _runSearch(),
                       ),
+                      button: FilledButton(
+                        onPressed: _runSearch,
+                        style: _primaryButtonStyle,
+                        child: Text(
+                          l10n.search,
+                          style: GoogleFonts.manrope(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_searchStatus != null) ...[
+                      const SizedBox(height: 8),
+                      _InlineStatus(
+                        message: _searchStatus!,
+                        isError: _searchStatusError,
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    search.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (e, _) => _InlineStatus(
+                        message: l10n.searchError('$e'),
+                        isError: true,
+                      ),
+                      data: (result) {
+                        if (query.isEmpty) {
+                          return Text(
+                            l10n.enterChannelToSearch,
+                            style: GoogleFonts.manrope(
+                              color: MonVlogTheme.muted,
+                              fontSize: 13,
+                            ),
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (result.isMock)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  l10n.mockSearchBanner,
+                                  style: GoogleFonts.manrope(
+                                    color: MonVlogTheme.muted,
+                                    fontSize: 12.5,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              )
+                            else if (result.message.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  result.message,
+                                  style: GoogleFonts.manrope(
+                                    color: MonVlogTheme.muted,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ),
+                            if (result.hits.isEmpty)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                child: Text(
+                                  l10n.noResults,
+                                  style: GoogleFonts.manrope(
+                                    color: MonVlogTheme.muted,
+                                  ),
+                                ),
+                              ),
+                            for (final hit in result.hits)
+                              _SearchHitTile(
+                                hit: hit,
+                                onAdd: () => _addHit(hit),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+              Divider(
+                height: 1,
+                color: MonVlogTheme.muted.withValues(alpha: 0.2),
+              ),
+              const SizedBox(height: 20),
+
+              // —— Curated list ——
+              _SectionLabel(
+                title: l10n.curatedCatalog,
+                primary: false,
+              ),
+              const SizedBox(height: 8),
+              catalog.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (e, _) => _InlineStatus(
+                  message: '$e',
+                  isError: true,
+                ),
+                data: (config) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.channelsSource(
+                        config.channels.length,
+                        config.source,
+                      ),
+                      style: GoogleFonts.manrope(
+                        color: MonVlogTheme.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final c in config.channels.take(40))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        onTap: () => _openChannel(c),
+                        title: Text(
+                          c.displayName,
+                          style: GoogleFonts.manrope(
+                            color: MonVlogTheme.onBg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${c.channelId} · ${ShelfTypes.localizedTitle(c.category, l10n)}'
+                          '${c.verified ? '' : ' · ${l10n.unverified}'}',
+                          style: GoogleFonts.manrope(
+                            color: MonVlogTheme.muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: MonVlogTheme.muted.withValues(alpha: 0.8),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              playlists.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (list) {
+                  if (list.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.localPlaylists(list.length),
+                        style: GoogleFonts.manrope(
+                          fontWeight: FontWeight.w700,
+                          color: MonVlogTheme.onBg,
+                        ),
+                      ),
+                      for (final p in list)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          onTap: p.channelId.isEmpty
+                              ? null
+                              : () => context.push(
+                                    '/channel/${Uri.encodeComponent(p.channelId)}',
+                                    extra: p.channelName.isNotEmpty
+                                        ? p.channelName
+                                        : p.title,
+                                  ),
+                          title: Text(
+                            p.title,
+                            style:
+                                GoogleFonts.manrope(color: MonVlogTheme.onBg),
+                          ),
+                          subtitle: Text(
+                            '${p.playlistId} · ${ShelfTypes.localizedTitle(p.category, l10n)}',
+                            style: GoogleFonts.manrope(
+                              color: MonVlogTheme.muted,
+                              fontSize: 12,
+                            ),
+                          ),
+                          trailing: p.channelId.isEmpty
+                              ? null
+                              : Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: MonVlogTheme.muted
+                                      .withValues(alpha: 0.8),
+                                ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
-          const SizedBox(height: 28),
-          Text(
-            l10n.searchYoutubeChannelsOptional,
-            style: GoogleFonts.manrope(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: MonVlogTheme.onBg,
-            ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({
+    required this.title,
+    this.subtitle,
+    required this.primary,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.manrope(
+            fontSize: primary ? 20 : 17,
+            fontWeight: FontWeight.w800,
+            color: MonVlogTheme.onBg,
+            height: 1.2,
           ),
+        ),
+        if (subtitle != null) ...[
           const SizedBox(height: 6),
           Text(
-            l10n.catalogAdminBlurb,
+            subtitle!,
             style: GoogleFonts.manrope(
               color: MonVlogTheme.muted,
               fontSize: 13,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchCtrl,
-                  style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
-                  decoration: InputDecoration(
-                    hintText: l10n.channelNameHint,
-                    hintStyle: GoogleFonts.manrope(color: MonVlogTheme.muted),
-                    filled: true,
-                    fillColor: MonVlogTheme.communitySurface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.search_rounded),
-                  ),
-                  onSubmitted: (_) => _runSearch(),
-                ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton(
-                onPressed: _runSearch,
-                style: FilledButton.styleFrom(
-                  backgroundColor: MonVlogTheme.brandRed,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
-                  ),
-                ),
-                child: Text(
-                  l10n.search,
-                  style: GoogleFonts.manrope(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          search.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (e, _) => Text(
-              l10n.searchError('$e'),
-              style: GoogleFonts.manrope(color: MonVlogTheme.coral),
-            ),
-            data: (result) {
-              if (ref.watch(channelSearchQueryProvider).trim().isEmpty) {
-                return Text(
-                  l10n.enterChannelToSearch,
-                  style: GoogleFonts.manrope(color: MonVlogTheme.muted),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (result.isMock || result.message.isNotEmpty)
-                    _MockBanner(message: result.message),
-                  if (result.hits.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        l10n.noResults,
-                        style: GoogleFonts.manrope(color: MonVlogTheme.muted),
-                      ),
-                    ),
-                  for (final hit in result.hits)
-                    _SearchHitTile(
-                      hit: hit,
-                      onAdd: () => _addHit(hit),
-                    ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 28),
-          Text(
-            l10n.curatedCatalog,
-            style: GoogleFonts.manrope(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: MonVlogTheme.onBg,
-            ),
-          ),
-          const SizedBox(height: 8),
-          catalog.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (e, _) => Text('$e'),
-            data: (config) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.channelsSource(config.channels.length, config.source),
-                  style: GoogleFonts.manrope(
-                    color: MonVlogTheme.muted,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final c in config.channels.take(40))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    onTap: () => _openChannel(c),
-                    title: Text(
-                      c.displayName,
-                      style: GoogleFonts.manrope(
-                        color: MonVlogTheme.onBg,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      '${c.channelId} · ${ShelfTypes.localizedTitle(c.category, l10n)}'
-                      '${c.verified ? '' : ' · ${l10n.unverified}'}',
-                      style: GoogleFonts.manrope(
-                        color: MonVlogTheme.muted,
-                        fontSize: 12,
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: MonVlogTheme.muted.withValues(alpha: 0.8),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          playlists.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
-            data: (list) {
-              if (list.isEmpty) return const SizedBox.shrink();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.localPlaylists(list.length),
-                    style: GoogleFonts.manrope(
-                      fontWeight: FontWeight.w700,
-                      color: MonVlogTheme.onBg,
-                    ),
-                  ),
-                  for (final p in list)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      onTap: p.channelId.isEmpty
-                          ? null
-                          : () => context.push(
-                                '/channel/${Uri.encodeComponent(p.channelId)}',
-                                extra: p.channelName.isNotEmpty
-                                    ? p.channelName
-                                    : p.title,
-                              ),
-                      title: Text(
-                        p.title,
-                        style: GoogleFonts.manrope(color: MonVlogTheme.onBg),
-                      ),
-                      subtitle: Text(
-                        '${p.playlistId} · ${ShelfTypes.localizedTitle(p.category, l10n)}',
-                        style: GoogleFonts.manrope(
-                          color: MonVlogTheme.muted,
-                          fontSize: 12,
-                        ),
-                      ),
-                      trailing: p.channelId.isEmpty
-                          ? null
-                          : Icon(
-                              Icons.chevron_right_rounded,
-                              color: MonVlogTheme.muted.withValues(alpha: 0.8),
-                            ),
-                    ),
-                ],
-              );
-            },
+        ],
+      ],
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.field, required this.button});
+
+  final Widget field;
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 520;
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: button,
           ),
         ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: field),
+        const SizedBox(width: 10),
+        button,
+      ],
+    );
+  }
+}
+
+class _InlineStatus extends StatelessWidget {
+  const _InlineStatus({required this.message, required this.isError});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      message,
+      style: GoogleFonts.manrope(
+        color: isError ? MonVlogTheme.coral : const Color(0xFF8FCF9B),
+        fontSize: 13,
+        height: 1.35,
       ),
     );
   }
 }
 
-class _MockBanner extends StatelessWidget {
-  const _MockBanner({required this.message});
+/// One soft, collapsible tip — replaces stacked loud red API-key banners.
+class _ApiKeyTip extends StatelessWidget {
+  const _ApiKeyTip({required this.title, required this.body});
 
-  final String message;
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: MonVlogTheme.brandRed.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: MonVlogTheme.brandRed.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.info_outline, color: MonVlogTheme.coral, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message.isEmpty
-                  ? AppLocalizations.of(context).mockSearchBanner
-                  : message,
-              style: GoogleFonts.manrope(
-                color: MonVlogTheme.onBg,
-                fontSize: 13,
-                height: 1.35,
-              ),
+    return Material(
+      color: MonVlogTheme.communityElevated.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(12),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: const Key('admin_catalog_api_key_tip'),
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          leading: Icon(
+            Icons.info_outline_rounded,
+            size: 20,
+            color: MonVlogTheme.muted.withValues(alpha: 0.95),
+          ),
+          title: Text(
+            title,
+            style: GoogleFonts.manrope(
+              color: MonVlogTheme.onBg,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
+          iconColor: MonVlogTheme.muted,
+          collapsedIconColor: MonVlogTheme.muted,
+          children: [
+            Text(
+              body,
+              style: GoogleFonts.manrope(
+                color: MonVlogTheme.muted,
+                fontSize: 12.5,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

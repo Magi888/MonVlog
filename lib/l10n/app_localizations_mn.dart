@@ -209,15 +209,25 @@ class AppLocalizationsMn extends AppLocalizations {
   String get searchYoutubeChannelsOptional => 'Нэмэлт: нэрээр хайх';
 
   @override
-  String get catalogAdminBlurb =>
-      'Дээрх суваг/плейлист URL-ийг ашиглана уу. Нэрээр хайх нь хоёрдогч (шууд үр дүнд YOUTUBE_API_KEY хэрэгтэй).';
+  String get searchByNameTitle => 'Нэрээр хайх';
 
   @override
-  String get linkChannelTitle => 'YouTube суваг холбох';
+  String get catalogAdminBlurb =>
+      'Хоёрдогч. Шууд үр дүнд YOUTUBE_API_KEY хэрэгтэй; байхгүй бол туршилтын үр дүн гарна.';
+
+  @override
+  String get linkChannelPlaylistTitle => 'Холбох суваг/плейлист';
+
+  @override
+  String get linkChannelPlaylistBlurb =>
+      'YouTube URL эсвэл id буулгана. Нэрээр хайхаас илүү энэ аргыг ашиглана уу.';
+
+  @override
+  String get linkChannelTitle => 'Суваг';
 
   @override
   String get linkChannelBlurb =>
-      'Түгээмэл YouTube сувгийн холбоос (/@handle, /channel/UC…, /c/…, /user/…, youtube.com/vanity) эсвэл UC id буулгана. Хуваалцах ?si= гэх мэтийг үл тоомсорлоно. Шууд татахад YOUTUBE_API_KEY илүү найдвартай.';
+      'URL эсвэл UC id (/@handle, /channel/UC…, /c/…, vanity). Хуваалцах ?si= гэх мэтийг үл тоомсорлоно.';
 
   @override
   String get channelLinkHint =>
@@ -232,7 +242,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get channelLinkNeedsApiKey =>
-      'Энэ @handle / vanity /c/ /user/ холбоост YOUTUBE_API_KEY хэрэгтэй (зөвлөмж: --dart-define=YOUTUBE_API_KEY=...). Эсвэл YouTube дээр сувгийг нээж → Хуваалцах / Тухай хэсгээс /channel/UC… id-г хуулж буулгана уу.';
+      'Энэ @handle / vanity /c/ /user/ холбоост API түлхүүр хэрэгтэй. /channel/UC… id буулгана уу, эсвэл --dart-define=YOUTUBE_API_KEY=… тохируулна уу.';
 
   @override
   String addedChannelMock(String name) {
@@ -245,15 +255,18 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get youtubeApiKeyMissingBanner =>
-      'YOUTUBE_API_KEY байхгүй. Одоо /channel/UC… (эсвэл UC id) буулгавал туршилтын мэдээллээр холбогдоно. @handle / vanity /c/ /user/-д --dart-define=YOUTUBE_API_KEY=YOUR_KEY тохируулна уу (зөвлөмж) — эсвэл YouTube-ийн Хуваалцах/Тухайгаас UC id хуулна уу.';
+  String get youtubeApiKeyTipTitle => 'API түлхүүр байхгүй — зөвлөмж харах';
 
   @override
-  String get linkPlaylistTitle => 'YouTube плейлист холбох';
+  String get youtubeApiKeyMissingBanner =>
+      '/channel/UC… (эсвэл UC id) буулгавал одоо холбогдоно. @handle, vanity, нэрээр хайхад --dart-define=YOUTUBE_API_KEY=YOUR_KEY хэрэгтэй — эсвэл YouTube-ийн Хуваалцах/Тухайгаас UC id хуулна уу.';
+
+  @override
+  String get linkPlaylistTitle => 'Плейлист';
 
   @override
   String get linkPlaylistBlurb =>
-      'Плейлист URL эсвэл ID (list=PL…) буулгана. Түлхүүр тохируулсан үед YouTube API-аар гарчиг/суваг татна.';
+      'Плейлист URL эсвэл ID (list=PL…). Түлхүүртэй үед гарчиг/суваг татна.';
 
   @override
   String get playlistLinkHint =>
@@ -314,7 +327,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get mockSearchBanner =>
-      'Туршилтын хайлт — YouTube API түлхүүр тохируулаагүй. Дээрх сувгийн URL-аар холбох, эсвэл --dart-define=YOUTUBE_API_KEY=... өгнө үү.';
+      'Туршилтын үр дүн — шууд хайлтад YOUTUBE_API_KEY нэмнэ үү.';
 
   @override
   String get playlist => 'Плейлист';
