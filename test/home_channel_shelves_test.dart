@@ -47,6 +47,12 @@ void main() {
             category: 'daily',
             verified: true,
           ),
+          CuratedChannel(
+            channelId: 'UCzzzzzzzzzzzzzzzzzzzzzz',
+            displayName: 'Admin Linked Channel',
+            category: 'daily',
+            verified: true,
+          ),
         ],
       ),
     );
@@ -56,6 +62,10 @@ void main() {
     expect(snapshot.shelves.first.id, 'continue');
     expect(
       snapshot.shelves.any((s) => s.title == 'Gremix'),
+      isTrue,
+    );
+    expect(
+      snapshot.shelves.any((s) => s.title == 'Admin Linked Channel'),
       isTrue,
     );
   });

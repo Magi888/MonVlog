@@ -88,6 +88,7 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
     }
     ref.invalidate(curatedCatalogProvider);
     ref.invalidate(localPlaylistsProvider);
+    ref.invalidate(catalogRepositoryProvider);
     ref.invalidate(homeCatalogProvider);
   }
 
@@ -154,6 +155,7 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
 
       ref.invalidate(curatedCatalogProvider);
       ref.invalidate(localPlaylistsProvider);
+      ref.invalidate(catalogRepositoryProvider);
       ref.invalidate(homeCatalogProvider);
       if (!mounted) return;
       setState(() {
@@ -224,6 +226,7 @@ class _AdminCatalogScreenState extends ConsumerState<AdminCatalogScreen> {
 
       ref.invalidate(curatedCatalogProvider);
       ref.invalidate(localPlaylistsProvider);
+      ref.invalidate(catalogRepositoryProvider);
       ref.invalidate(homeCatalogProvider);
       if (!mounted) return;
       setState(() {

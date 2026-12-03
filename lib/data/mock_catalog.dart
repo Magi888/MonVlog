@@ -9,7 +9,29 @@ import 'models/video_item.dart';
 /// the in-app `/play` iframe works on PC Chrome without an API key.
 /// Sample [VideoItem.publishedAt] values stand in when the API is offline;
 /// live catalog prefers the real YouTube `snippet.publishedAt`.
+///
+/// [shelves] is the baked sample set. Prefer building home rails from the
+/// merged curated allowlist (asset + admin local overrides) so newly linked
+/// channels appear without editing this file / rebuilding the app.
 class MockCatalog {
+  static Shelf get continueWatching => shelves.firstWhere(
+        (s) => s.id == 'continue',
+        orElse: () => const Shelf(
+          id: 'continue',
+          title: 'Continue watching',
+          items: [],
+        ),
+      );
+
+  /// Sample shelf for a known channel id, if present in the baked catalog.
+  static Shelf? channelShelf(String channelId) {
+    final id = 'channel_$channelId';
+    for (final shelf in shelves) {
+      if (shelf.id == id) return shelf;
+    }
+    return null;
+  }
+
   static final List<Shelf> shelves = [
     Shelf(
       id: 'continue',

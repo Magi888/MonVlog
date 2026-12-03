@@ -81,7 +81,7 @@ class CatalogRepository {
     // [YoutubeApiClient] reads `--dart-define=YOUTUBE_API_KEY` by default.
     if (!_api.isConfigured) {
       return CatalogSnapshot(
-        shelves: MockCatalog.shelves,
+        shelves: _fallbackHomeShelves(),
         source: CatalogSource.mock,
         channels: _curated.channels,
         message: 'YOUTUBE_API_KEY missing — showing mock catalog',
@@ -91,7 +91,7 @@ class CatalogRepository {
     final ready = _curated.apiReady;
     if (ready.isEmpty) {
       return CatalogSnapshot(
-        shelves: MockCatalog.shelves,
+        shelves: _fallbackHomeShelves(),
         source: CatalogSource.mock,
         channels: _curated.channels,
         message: 'No verified channel IDs — showing mock catalog',
@@ -102,7 +102,7 @@ class CatalogRepository {
       final shelves = await _buildLiveShelves(ready);
       if (shelves.every((s) => s.items.isEmpty)) {
         return CatalogSnapshot(
-          shelves: MockCatalog.shelves,
+          shelves: _fallbackHomeShelves(),
           source: CatalogSource.mock,
           channels: _curated.channels,
           message: 'YouTube returned no items — showing mock catalog',
@@ -116,12 +116,100 @@ class CatalogRepository {
       );
     } catch (e) {
       return CatalogSnapshot(
-        shelves: MockCatalog.shelves,
+        shelves: _fallbackHomeShelves(),
         source: CatalogSource.mock,
         channels: _curated.channels,
         message: 'YouTube error ($e) — showing mock catalog',
       );
     }
+  }
+
+  /// Continue watching + one named shelf per curated/admin channel.
+  ///
+  /// Used whenever live YouTube is unavailable so Catalog Admin additions
+  /// (SharedPreferences overrides merged into [_curated]) still show on Home
+  /// without editing assets or rebuilding the app.
+  List<Shelf> _fallbackHomeShelves() {
+    final continueShelf = MockCatalog.continueWatching;
+    final channels = _curated.apiReady;
+    if (channels.isEmpty) {
+      return MockCatalog.shelves;
+    }
+
+    final shelves = <Shelf>[
+      Shelf(
+        id: continueShelf.id,
+        title: continueShelf.title,
+        items: continueShelf.items,
+      ),
+    ];
+
+    for (final channel in channels) {
+      shelves.add(_namedChannelShelf(channel));
+    }
+
+    for (final playlist in _playlists) {
+      if (playlist.playlistId.isEmpty) continue;
+      final linked = CuratedChannel(
+        channelId: playlist.channelId.isNotEmpty
+            ? playlist.channelId
+            : 'playlist_${playlist.playlistId}',
+        displayName: playlist.channelName.isNotEmpty
+            ? playlist.channelName
+            : playlist.title,
+        category: playlist.category,
+        verified: true,
+      );
+      final mockItems = _mockChannelShelves(linked, [playlist])
+          .where((s) => s.id == 'playlist_${playlist.playlistId}')
+          .expand((s) => s.items)
+          .toList();
+      if (mockItems.isEmpty) continue;
+      shelves.add(
+        Shelf(
+          id: 'playlist_${playlist.playlistId}',
+          title: playlist.title,
+          items: mockItems,
+        ),
+      );
+    }
+
+    return shelves.where((s) => s.items.isNotEmpty).toList();
+  }
+
+  Shelf _namedChannelShelf(CuratedChannel channel) {
+    final title = channel.displayName.isNotEmpty
+        ? channel.displayName
+        : channel.channelId;
+    final canned = MockCatalog.channelShelf(channel.channelId);
+    if (canned != null && canned.items.isNotEmpty) {
+      return Shelf(
+        id: 'channel_${channel.channelId}',
+        title: title,
+        items: canned.items
+            .map(
+              (item) => item.copyWith(
+                channelName: title,
+                channelId: channel.channelId,
+              ),
+            )
+            .toList(),
+      );
+    }
+
+    final uploads = _mockChannelShelves(channel, const []).firstWhere(
+      (s) => s.id == 'uploads',
+      orElse: () => const Shelf(
+        id: 'uploads',
+        title: 'Latest uploads',
+        items: [],
+      ),
+    );
+    return Shelf(
+      id: 'channel_${channel.channelId}',
+      title: title,
+      items: uploads.items,
+    );
   }
 
   Future<List<Shelf>> _buildLiveShelves(List<CuratedChannel> ready) async {
@@ -159,16 +247,7 @@ class CatalogRepository {
     }
 
     // Home: Continue watching first, then one shelf per channel (by name).
-    final continueItems = MockCatalog.shelves
-        .firstWhere(
-          (s) => s.id == 'continue',
-          orElse: () => const Shelf(
-            id: 'continue',
-            title: 'Continue watching',
-            items: [],
-          ),
-        )
-        .items;
+    final continueItems = MockCatalog.continueWatching.items;
 
     final shelves = <Shelf>[
       // Continue watching stays local/mock until watch history lands.
