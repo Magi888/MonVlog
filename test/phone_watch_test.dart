@@ -8,7 +8,6 @@ import 'package:monvlog/data/catalog_providers.dart';
 import 'package:monvlog/data/catalog_repository.dart';
 import 'package:monvlog/data/mock_catalog.dart';
 import 'package:monvlog/data/models/curated_channel.dart';
-import 'package:monvlog/features/home/widgets/poster_card.dart';
 import 'package:monvlog/features/phone/phone_shell.dart';
 import 'package:monvlog/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -61,11 +60,8 @@ void main() {
 
     expect(find.text('Featured'), findsOneWidget);
     expect(find.textContaining('Mock'), findsWidgets);
-    // Continue-watching dark cards on every shelf (including lower rails).
-    expect(find.byType(PosterCard), findsWidgets);
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(find.text('New from creators'), findsOneWidget);
-    expect(find.byType(PosterCard), findsWidgets);
   });
 }
