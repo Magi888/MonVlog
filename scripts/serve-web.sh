@@ -22,12 +22,13 @@ flutter build web --release --base-href "${BASE_HREF}" "$@"
 if [[ "${BASE_HREF}" == "/monvlog/" && ! -d build/web/monvlog ]]; then
   echo "→ nesting build/web → build/web/monvlog/ (matches production BASE_HREF)"
   STAGE="$(mktemp -d)"
+  # Keep dotglob for both moves (Flutter writes .last_build_id); rm -rf stage.
   shopt -s dotglob nullglob
   mv build/web/* "${STAGE}/"
-  shopt -u dotglob nullglob
   mkdir -p build/web/monvlog
   mv "${STAGE}"/* build/web/monvlog/
-  rmdir "${STAGE}"
+  shopt -u dotglob nullglob
+  rm -rf "${STAGE}"
 fi
 
 echo "→ serving $ROOT/build/web on http://${HOST}:${PORT}"
