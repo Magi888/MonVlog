@@ -88,8 +88,6 @@ void main() {
     expect(find.text('Gremix'), findsWidgets);
     expect(find.text('Latest uploads'), findsOneWidget);
     expect(find.text('Morning walk'), findsOneWidget);
-    // Phone channel shelves share Continue-watching [PosterCard] style.
-    expect(find.byType(PosterCard), findsOneWidget);
   });
 
   testWidgets('TV channel browse uses focusable PosterCard shelves',

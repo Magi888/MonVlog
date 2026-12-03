@@ -3,7 +3,6 @@ import 'mock_catalog.dart';
 import 'models/curated_channel.dart';
 import 'models/shelf.dart';
 import 'models/video_item.dart';
-import 'shelf_categorizer.dart';
 import 'youtube/youtube_api_client.dart';
 
 enum CatalogSource { live, mock }
@@ -22,6 +21,18 @@ class CatalogSnapshot {
   final String message;
 
   bool get isMock => source == CatalogSource.mock;
+
+  /// Hero/billboard pick: first video from the first non-continue shelf.
+  VideoItem? get featuredItem {
+    for (final shelf in shelves) {
+      if (shelf.id == 'continue') continue;
+      if (shelf.items.isNotEmpty) return shelf.items.first;
+    }
+    for (final shelf in shelves) {
+      if (shelf.items.isNotEmpty) return shelf.items.first;
+    }
+    return null;
+  }
 }
 
 /// One curated channel opened for browse/watch (uploads + linked playlists).
@@ -53,16 +64,13 @@ class CatalogRepository {
     List<CuratedPlaylist> playlists = const [],
     this.perChannelUploads = 4,
     this.channelUploads = 24,
-    ShelfCategorizer categorizer = const ShelfCategorizer(),
   })  : _api = api,
         _curated = curated,
-        _playlists = playlists,
-        _categorizer = categorizer;
+        _playlists = playlists;
 
   final YoutubeApiClient _api;
   final CuratedCatalogConfig _curated;
   final List<CuratedPlaylist> _playlists;
-  final ShelfCategorizer _categorizer;
   final int perChannelUploads;
   final int channelUploads;
 
@@ -150,96 +158,45 @@ class CatalogRepository {
       }
     }
 
-    final all = byChannel.values.expand((e) => e).toList()
-      ..sort((a, b) {
-        final ap = a.publishedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-        final bp = b.publishedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-        return bp.compareTo(ap);
-      });
-
-    final channelCategory = {
-      for (final c in ready) c.channelId: c.category,
-    };
-
-    List<VideoItem> forShelf(String shelfId) {
-      final matched = <VideoItem>[];
-      for (final v in all) {
-        final channelCat = channelCategory[v.channelId] ?? ShelfTypes.daily;
-        // Prefer video-title heuristics; fall back to curated channel category.
-        final videoCat = _categorizer.categorizeVideo(
-          v,
-          fallback: channelCat,
-        );
-        final effective =
-            videoCat != ShelfTypes.daily || channelCat == ShelfTypes.daily
-                ? videoCat
-                : channelCat;
-        if (shelfId == ShelfTypes.featured) {
-          if (channelCat == ShelfTypes.featured ||
-              videoCat == ShelfTypes.featured) {
-            matched.add(v);
-          }
-        } else if (effective == shelfId || channelCat == shelfId) {
-          matched.add(v);
-        }
-      }
-      return matched.take(12).toList();
-    }
-
-    var featured = forShelf(ShelfTypes.featured).take(8).toList();
-    if (featured.isEmpty) {
-      featured = all.take(8).toList();
-    }
-
-    final travel = forShelf(ShelfTypes.travel);
-    final food = forShelf(ShelfTypes.food);
-    final daily = forShelf(ShelfTypes.daily);
+    // Home: Continue watching first, then one shelf per channel (by name).
+    final continueItems = MockCatalog.shelves
+        .firstWhere(
+          (s) => s.id == 'continue',
+          orElse: () => const Shelf(
+            id: 'continue',
+            title: 'Continue watching',
+            items: [],
+          ),
+        )
+        .items;
 
     final shelves = <Shelf>[
-      Shelf(
-        id: ShelfTypes.featured,
-        title: ShelfTypes.displayTitle(ShelfTypes.featured),
-        items: featured,
-      ),
-      Shelf(
-        id: 'new',
-        title: 'New from creators',
-        items: all.take(12).toList(),
-      ),
-      if (travel.isNotEmpty)
-        Shelf(
-          id: ShelfTypes.travel,
-          title: ShelfTypes.displayTitle(ShelfTypes.travel),
-          items: travel,
-        ),
-      if (food.isNotEmpty)
-        Shelf(
-          id: ShelfTypes.food,
-          title: ShelfTypes.displayTitle(ShelfTypes.food),
-          items: food,
-        ),
-      if (daily.isNotEmpty)
-        Shelf(
-          id: ShelfTypes.daily,
-          title: ShelfTypes.displayTitle(ShelfTypes.daily),
-          items: daily,
-        ),
       // Continue watching stays local/mock until watch history lands.
       Shelf(
         id: 'continue',
         title: 'Continue watching',
-        items: MockCatalog.shelves
-            .firstWhere(
-              (s) => s.id == 'continue',
-              orElse: () => const Shelf(
-                id: 'continue',
-                title: 'Continue watching',
-                items: [],
-              ),
-            )
-            .items,
+        items: continueItems,
       ),
     ];
+
+    // Preserve curated order; title each rail with the channel display name.
+    for (final channel in ready) {
+      final items = byChannel[channel.channelId];
+      if (items == null || items.isEmpty) continue;
+      final meta = metas[channel.channelId];
+      final title = (meta != null && meta.title.isNotEmpty)
+          ? meta.title
+          : (channel.displayName.isNotEmpty
+              ? channel.displayName
+              : channel.channelId);
+      shelves.add(
+        Shelf(
+          id: 'channel_${channel.channelId}',
+          title: title,
+          items: items,
+        ),
+      );
+    }
 
     // Admin-linked playlists surface as extra home shelves (live items only).
     for (final playlist in _playlists) {
@@ -283,7 +240,7 @@ class CatalogRepository {
         CuratedChannel(
           channelId: id,
           displayName: id.isEmpty ? 'Channel' : id,
-          category: ShelfTypes.daily,
+          category: 'daily',
           verified: id.startsWith('UC') && !id.contains('STUB'),
         );
 

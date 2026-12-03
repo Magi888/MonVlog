@@ -942,16 +942,12 @@ class _TvRailsBody extends StatelessWidget {
             ),
           ),
         ),
-        // Featured billboard strip
-        if (snapshot.shelves.isNotEmpty)
+        // Featured billboard — first video from a named channel shelf.
+        if (snapshot.featuredItem != null)
           SliverToBoxAdapter(
             child: _FeaturedBillboard(
-              title: snapshot.shelves.first.items.isNotEmpty
-                  ? snapshot.shelves.first.items.first.title
-                  : 'Featured',
-              channel: snapshot.shelves.first.items.isNotEmpty
-                  ? snapshot.shelves.first.items.first.channelName
-                  : '',
+              title: snapshot.featuredItem!.title,
+              channel: snapshot.featuredItem!.channelName,
             ),
           ),
         SliverList(
