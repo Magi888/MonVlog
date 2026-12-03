@@ -55,32 +55,30 @@ Or use the helper (SPA fallback for path URLs):
 # serves http://127.0.0.1:8080
 ```
 
-### Production base path (`/monvlog/`)
+### Production base path (`/`)
 
-Netlify production uses **`--base-href /monvlog/`** so the app lives at
-`https://promon-solutions.com/monvlog/`. See **[`docs/netlify.md`](netlify.md)**
+Netlify production uses **`--base-href /`** so the app lives at
+`https://monvlog.promon-solutions.com/`. See **[`docs/netlify.md`](netlify.md)**
 for GitHub → Netlify → Namecheap steps.
 
-Local override examples:
-
 ```sh
-# Match production path locally
-BASE_HREF=/monvlog/ ./scripts/serve-web.sh
-# → http://127.0.0.1:8080/monvlog/
+# Same as production (site root)
+./scripts/serve-web.sh
+# → http://127.0.0.1:8080/
 
 # Or build only
-flutter build web --release --base-href /monvlog/
+flutter build web --release --base-href /
 ```
 
 `web/index.html` uses `<base href="$FLUTTER_BASE_HREF">` so the build flag
-controls the path — do not hard-code `/monvlog/` in the HTML template.
+controls the path — do not hard-code a path in the HTML template.
 
 `build/web` is gitignored. Deploy via Netlify (`netlify.toml`) or any static
 host that can rewrite SPA routes to `index.html`.
 
 ### SPA routing note
 
-The app uses **path** URLs (`/tv`, `/monvlog/tv`) via `usePathUrlStrategy()`.
+The app uses **path** URLs (`/tv`) via `usePathUrlStrategy()`.
 Static hosts need an SPA fallback (Netlify: `netlify.toml`; local:
 `./scripts/serve-web.sh`).
 

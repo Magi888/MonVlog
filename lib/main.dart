@@ -12,8 +12,8 @@ import 'platform/android_tv.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Path URLs (/tv, /monvlog/tv) instead of hash (#/tv). Needs SPA fallback
-  // on static hosts — see netlify.toml and docs/netlify.md.
+  // Path URLs (/tv) instead of hash (#/tv). Needs SPA fallback on static
+  // hosts — see netlify.toml and docs/netlify.md.
   if (kIsWeb) {
     usePathUrlStrategy();
   }

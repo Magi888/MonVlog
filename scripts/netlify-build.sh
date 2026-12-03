@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Netlify (or any CI) production build for Flutter web under /monvlog/.
-# Local equivalent without nesting:
-#   flutter build web --release --base-href /monvlog/
-# Local root (default for ./scripts/serve-web.sh):
+# Netlify (or any CI) production build for Flutter web at site root (/).
+# Local equivalent:
 #   flutter build web --release
 #   # or: flutter build web --release --base-href /
+# Optional non-root preview (nests under the path prefix):
+#   BASE_HREF=/some-path/ ./scripts/netlify-build.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 FLUTTER_VERSION="${FLUTTER_VERSION:-stable}"
-BASE_HREF="${BASE_HREF:-/monvlog/}"
+BASE_HREF="${BASE_HREF:-/}"
 FLUTTER_ROOT="${FLUTTER_ROOT:-$HOME/flutter}"
 
 if ! command -v flutter >/dev/null 2>&1; then
@@ -48,8 +48,8 @@ fi
 echo "→ flutter build web --release --base-href ${BASE_HREF}"
 flutter build web --release --base-href "${BASE_HREF}" "${DEFINE_ARGS[@]}"
 
-# Nest under the public path so Netlify publish=build/web serves /monvlog/*.
-# Without this, <base href="/monvlog/"> would request assets that are not there.
+# Optional: nest under a non-root path when BASE_HREF is like /path/.
+# Production uses BASE_HREF=/ so publish=build/web is the app root (no nesting).
 case "${BASE_HREF}" in
   /) ;;
   /*/)
