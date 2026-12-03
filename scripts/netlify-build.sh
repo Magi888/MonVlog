@@ -35,10 +35,17 @@ flutter config --enable-web --no-analytics >/dev/null
 echo "→ flutter pub get"
 flutter pub get
 
+# Compile-time defines (Flutter reads these via String.fromEnvironment).
+# Set secrets in Netlify → Site settings → Environment variables (never commit).
+# When YOUTUBE_API_KEY is present, pass:
+#   --dart-define=YOUTUBE_API_KEY=$YOUTUBE_API_KEY
 DEFINE_ARGS=()
 if [[ -n "${YOUTUBE_API_KEY:-}" ]]; then
-  echo "→ including YOUTUBE_API_KEY from environment (value not printed)"
+  echo "→ including YOUTUBE_API_KEY from environment via --dart-define (value not printed)"
   DEFINE_ARGS+=(--dart-define="YOUTUBE_API_KEY=${YOUTUBE_API_KEY}")
+else
+  echo "→ YOUTUBE_API_KEY unset — @handle resolve / live search will use mock/limited data"
+  echo "  Set it in Netlify Site settings → Environment variables, then redeploy."
 fi
 if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
   echo "→ including ADMIN_PASSWORD override from environment (value not printed)"
@@ -46,7 +53,12 @@ if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
 fi
 
 echo "→ flutter build web --release --base-href ${BASE_HREF}"
-flutter build web --release --base-href "${BASE_HREF}" "${DEFINE_ARGS[@]}"
+# Expand DEFINE_ARGS only when non-empty so older bash + set -u stays safe.
+if ((${#DEFINE_ARGS[@]})); then
+  flutter build web --release --base-href "${BASE_HREF}" "${DEFINE_ARGS[@]}"
+else
+  flutter build web --release --base-href "${BASE_HREF}"
+fi
 
 # Optional: nest under a non-root path when BASE_HREF is like /path/.
 # Production uses BASE_HREF=/ so publish=build/web is the app root (no nesting).
