@@ -39,7 +39,8 @@ One Flutter Android **APK / AAB** installs on:
 - **Samsung Android TV / Google TV** — `LEANBACK_LAUNCHER` + TV banner on the Apps row
 
 **Install guide:** [`docs/samsung-install.md`](docs/samsung-install.md)  
-**TV short link:** [`docs/samsung-tv-install.md`](docs/samsung-tv-install.md)
+**TV short link:** [`docs/samsung-tv-install.md`](docs/samsung-tv-install.md)  
+**Tizen QLED / TV App Store:** [`docs/samsung-tizen-store.md`](docs/samsung-tizen-store.md)
 
 ```sh
 # Release APK (sideload phone or TV) + optional Play App Bundle
@@ -55,8 +56,9 @@ adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
 - **Stock Flutter does not ship a Tizen target.** Pure Tizen-only Samsung TVs
-  cannot use this APK — community Tizen / Web later. Apple TV notes:
-  [`docs/tvos.md`](docs/tvos.md).
+  (no Google Play) cannot use this APK. Use the Tizen web wrapper that opens
+  the production `/tv` site: [`docs/samsung-tizen-store.md`](docs/samsung-tizen-store.md).
+  Apple TV notes: [`docs/tvos.md`](docs/tvos.md).
 
 ## Requirements
 
@@ -169,14 +171,17 @@ assets/
 docs/
   samsung-install.md      # Samsung phone + TV install (ADB / Play)
   samsung-tv-install.md   # TV-focused short link
+  samsung-tizen-store.md  # Tizen QLED wrapper, sideload, Seller Office (DE)
   web.md                  # PC Chrome / flutter build web + serve
   netlify.md              # Netlify site-root deploy + Namecheap DNS
   tvos.md
   screenshots/
 scripts/
   build-android-release.sh
+  build-tizen-wgt.sh      # Tizen TV .wgt wrapper
   serve-web.sh            # flutter build web + local static server
   netlify-build.sh        # CI: Flutter install + web --base-href /
+tizen/                    # Samsung Tizen TV packaged web wrapper
 netlify.toml              # publish build/web, SPA redirects at /
 ```
 

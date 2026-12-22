@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MonVlog Samsung Tizen TV web app (packaged wrapper).
+
+  Loads the production Flutter web TV shell:
+    https://monvlog.promon-solutions.com/tv
+
+  Development Tizen ID (replace after Seller Office assigns a package ID):
+    package  MonVlogTv0
+    app id   MonVlogTv0.MonVlog
+
+  Hosted-only packages (<tizen:content src="https://..."/>) are generally
+  rejected by Samsung Apps TV. This project is a packaged app whose local
+  start page navigates to the hosted site. See docs/samsung-tizen-store.md.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://monvlog.promon-solutions.com/tizen/MonVlog"
+        version="1.0.0"
+        viewmodes="maximized">
+    <name>MonVlog</name>
+    <description>Mongolian YouTube vlogs for the living room.</description>
+    <author href="https://monvlog.promon-solutions.com">MonVlog</author>
+    <license>Proprietary</license>
+    <icon src="icon.png"/>
+    <content src="index.html"/>
+
+    <tizen:application id="MonVlogTv0.MonVlog"
+                       package="MonVlogTv0"
+                       required_version="2.4"/>
+    <tizen:profile name="tv-samsung"/>
+
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+    <feature name="http://tizen.org/feature/network.wifi"/>
+    <feature name="http://tizen.org/feature/network.ethernet"/>
+
+    <tizen:setting screen-orientation="landscape"
+                   context-menu="disable"
+                   background-support="disable"
+                   encryption="disable"
+                   install-location="auto"
+                   hwkey-event="enable"/>
+    <tizen:setting pointing-device-support="enable"/>
+
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+
+    <tizen:metadata key="http://samsung.com/tv/metadata/use.network" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="false"/>
+
+    <!-- Production site + YouTube playback / thumbs / fonts used by Flutter web. -->
+    <access origin="https://monvlog.promon-solutions.com" subdomains="true"/>
+    <access origin="https://promon-solutions.com" subdomains="true"/>
+    <access origin="https://www.youtube.com" subdomains="true"/>
+    <access origin="https://youtube.com" subdomains="true"/>
+    <access origin="https://www.youtube-nocookie.com" subdomains="true"/>
+    <access origin="https://youtube-nocookie.com" subdomains="true"/>
+    <access origin="https://i.ytimg.com" subdomains="true"/>
+    <access origin="https://s.ytimg.com" subdomains="true"/>
+    <access origin="https://ytimg.com" subdomains="true"/>
+    <access origin="https://googlevideo.com" subdomains="true"/>
+    <access origin="https://www.gstatic.com" subdomains="true"/>
+    <access origin="https://gstatic.com" subdomains="true"/>
+    <access origin="https://fonts.gstatic.com" subdomains="true"/>
+    <access origin="https://fonts.googleapis.com" subdomains="true"/>
+    <access origin="https://www.googleapis.com" subdomains="true"/>
+    <access origin="https://googleapis.com" subdomains="true"/>
+    <access origin="https://www.google.com" subdomains="true"/>
+
+    <tizen:allow-navigation>
+        monvlog.promon-solutions.com *.promon-solutions.com
+        youtube.com *.youtube.com
+        youtube-nocookie.com *.youtube-nocookie.com
+        ytimg.com *.ytimg.com
+        googlevideo.com *.googlevideo.com
+        gstatic.com *.gstatic.com
+        googleapis.com *.googleapis.com
+        google.com *.google.com
+    </tizen:allow-navigation>
+</widget>

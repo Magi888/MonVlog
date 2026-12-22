@@ -7,12 +7,12 @@ One Flutter **Android** build (`APK` or Play **AAB**) covers:
 | **Samsung phone / tablet** | `LAUNCHER` | Normal home-screen icon |
 | **Samsung Android TV / Google TV** | `LEANBACK_LAUNCHER` | TV Apps row + `tv_banner` (320×180) |
 
-Stock Flutter **does not** ship a Tizen target. Pure Tizen Samsung TVs (no Google Play) need a later Tizen / web path — not this APK.
+Stock Flutter **does not** ship a Tizen target. Pure Tizen Samsung TVs (no Google Play) use the Tizen web wrapper in [`samsung-tizen-store.md`](samsung-tizen-store.md), not this APK.
 
 **Package ID:** `com.monvlog.monvlog`  
 **Min SDK:** Flutter default (≥ **API 21**). Android TV leanback officially starts at API 21; modern Google TV Samsung sets are usually API 29+.
 
-Related: [`samsung-tv-install.md`](samsung-tv-install.md) (TV-focused short link) · [`tvos.md`](tvos.md) (Apple TV)
+Related: [`samsung-tv-install.md`](samsung-tv-install.md) (Android TV short link) · [`samsung-tizen-store.md`](samsung-tizen-store.md) (Tizen QLED / TV App Store) · [`tvos.md`](tvos.md) (Apple TV)
 
 ---
 
@@ -139,7 +139,7 @@ If `leanback` were `required="true"`, Play would hide the app from phones — ke
 |---|---|---|
 | Samsung phone | Yes (APK / Play) | N/A |
 | Samsung TV with Google Play / Google TV | Yes (leanback APK) | Alternate native path |
-| Older Tizen-only Samsung TV | **No** | Needs Tizen Web / community Flutter-Tizen later |
+| Older Tizen-only Samsung TV | **No** | Tizen web wrapper: [`samsung-tizen-store.md`](samsung-tizen-store.md) |
 | Stock `flutter create` Tizen target | **No** | Not shipped by Flutter |
 | Focus / D-pad | Flutter TV shell (`/tv`) | Tizen remote APIs |
 
@@ -151,7 +151,7 @@ If `leanback` were `required="true"`, Play would hide the app from phones — ke
 |---|---|
 | `adb devices` empty | Same Wi‑Fi; accept debug prompt; `adb kill-server` then reconnect |
 | App missing on TV Apps row | Confirm `LEANBACK_LAUNCHER` + banner; reinstall APK |
-| Phone install OK, TV rejects | TV may be Tizen-only (no Google Play) — APK will not run |
+| Phone install OK, TV rejects | TV may be Tizen-only (no Google Play) — APK will not run; use [`samsung-tizen-store.md`](samsung-tizen-store.md) |
 | Play says device not compatible | Check minSdk / leanback flags; Internal track must include the tester account |
 | Wrong UI (phone chrome on TV) | Open `/tv` or use a wide display; splash uses viewport form-factor |
 | Home icon still blue Flutter logo | Uninstall `com.monvlog.monvlog`, reinstall the new APK (avoid `adb install -r`); reboot phone if One UI still shows the cached icon |

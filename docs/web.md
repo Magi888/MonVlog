@@ -95,3 +95,9 @@ team explicitly wants a frozen export workflow.
 
 Unchanged. Phone and leanback Android targets keep their existing shells;
 this work only hardens the web target and mouse-friendly desktop layout.
+
+## Samsung Tizen TV
+
+The Tizen `.wgt` wrapper opens this same production web app at `/tv`.
+`web/tizen-tv.js` handles the TV Return key after a Netlify deploy.
+Store and sideload steps: [`samsung-tizen-store.md`](samsung-tizen-store.md).
