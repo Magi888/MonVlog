@@ -53,3 +53,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Tizen TV packaging (never commit signed widgets or certificates)
+/build/tizen/
+/tizen/.buildResult/
+*.wgt
+*.p12
+*.pwd
+author-signature.xml
+signature*.xml

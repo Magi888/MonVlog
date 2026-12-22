@@ -2,7 +2,9 @@
 
 > **Full guide (phone + TV):** [`samsung-install.md`](samsung-install.md)
 
-MonVlog’s Samsung living-room path is the same Flutter **Android** APK used on phones, with leanback so it appears on the TV Apps row. Pure **Tizen-only** Samsung TVs are not supported by this APK.
+MonVlog’s **Android TV / Google TV** living-room path is the same Flutter **Android** APK used on phones, with leanback so it appears on the TV Apps row.
+
+A stock **Tizen-only** Samsung QLED (no Google Play, Samsung TV App Store) cannot install this APK. Use the Tizen `.wgt` wrapper: [`samsung-tizen-store.md`](samsung-tizen-store.md).
 
 ## Build
 
@@ -45,5 +47,5 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 ## Limits
 
 - Works on Samsung TVs that run **Android TV / Google TV** (Google Play present).
-- **Not** stock Tizen-only models — Flutter has no Tizen target; see [`samsung-install.md`](samsung-install.md) §5.
-- Galaxy Store is not the TV path; use ADB or Google Play on the TV.
+- Stock **Tizen-only** models need the `.wgt` path in [`samsung-tizen-store.md`](samsung-tizen-store.md).
+- Galaxy Store is not the living-room Tizen path; Tizen TVs use **Samsung Apps TV Seller Office**.
